@@ -22,6 +22,8 @@ const employeeSchema = new mongoose.Schema({
   bankName: { type: String },
   accountNumber: { type: String },
   ifsc: { type: String },
+  document: { type: String }, // Single PDF containing all documents
+  isActive: { type: Boolean, default: true }, // Used to enable/disable login access
 }, { timestamps: true });
 
 export default mongoose.model("Employee", employeeSchema);

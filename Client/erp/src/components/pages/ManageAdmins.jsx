@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FaEdit, FaTrash, FaEye } from "react-icons/fa";
+import { FaEdit, FaTrash, FaEye, FaUsers, FaUserShield, FaUserTie, FaUserCheck } from "react-icons/fa";
 
 const ManageAdmins = () => {
   const [admins, setAdmins] = useState([]);
@@ -16,7 +16,10 @@ const ManageAdmins = () => {
     address: { city: "", state: "", homeAddress: "" },
   });
 
-  const adminsPerPage = 3;
+  const adminsPerPage = 10;
+
+  const [filters, setFilters] = useState({ firstName: "", username: "", city: "" });
+  const [summary, setSummary] = useState({ total: 0, superAdmins: 0, normalAdmins: 0, active: 0 });
 
   const fetchAdmins = async () => {
    try {
@@ -49,10 +52,34 @@ const ManageAdmins = () => {
     }
   }, [message]);
 
-  const totalPages = Math.ceil(admins.length / adminsPerPage);
+  useEffect(() => {
+    if (admins.length > 0) {
+      setSummary({ 
+        total: admins.length, 
+        superAdmins: admins.filter(a => a.position === "Super Admin").length, 
+        normalAdmins: admins.filter(a => a.position !== "Super Admin").length, 
+        active: admins.length 
+      });
+    }
+  }, [admins]);
+
+  const handleFilterChange = (e) => {
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+    setCurrentPage(1);
+  };
+
+  const filteredAdmins = admins.filter((admin) => {
+    return (
+      (filters.firstName === "" || admin.firstName?.toLowerCase().includes(filters.firstName.toLowerCase())) &&
+      (filters.username === "" || admin.username?.toLowerCase().includes(filters.username.toLowerCase())) &&
+      (filters.city === "" || admin.address?.city?.toLowerCase().includes(filters.city.toLowerCase()))
+    );
+  });
+
+  const totalPages = Math.ceil(filteredAdmins.length / adminsPerPage);
   const indexOfLastAdmin = currentPage * adminsPerPage;
   const indexOfFirstAdmin = indexOfLastAdmin - adminsPerPage;
-  const currentAdmins = Array.isArray(admins) ? admins.slice(indexOfFirstAdmin, indexOfLastAdmin) : [];
+  const currentAdmins = filteredAdmins.slice(indexOfFirstAdmin, indexOfLastAdmin);
 
   const handleNext = () => currentPage < totalPages && setCurrentPage(currentPage + 1);
   const handlePrev = () => currentPage > 1 && setCurrentPage(currentPage - 1);
@@ -118,12 +145,24 @@ const ManageAdmins = () => {
     }
   };
 
+  const SummaryCard = ({ title, count, icon, colorClass }) => (
+    <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+      <div>
+        <p className="text-slate-500 text-sm font-medium">{title}</p>
+        <h3 className={`text-2xl font-bold mt-1 ${colorClass}`}>{count}</h3>
+      </div>
+      <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-slate-50 text-slate-400">
+        {icon}
+      </div>
+    </div>
+  );
+
   return (
-  <div className="flex-1 min-h-screen overflow-x-auto p-10 overflow-y-auto transition-all duration-300">
+  <div className="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
 
     {/* Top Message */}
     {message && (
-      <div className={`fixed top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-md shadow-lg text-white text-sm font-semibold ${
+      <div className={`fixed top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-md shadow-lg text-white text-sm font-semibold z-50 ${
         message.type === "error" ? "bg-red-500" : "bg-green-500"
       }`}>
         {message.text}
@@ -131,20 +170,66 @@ const ManageAdmins = () => {
     )}
 
     {/* Main Container */}
-    <div className="bg-white shadow-xl rounded-xl p-10 w-full max-w-7xl mx-auto">
-      <h2 className="text-2xl font-bold text-center mb-5 text-gray-900">
-        Manage Admins
-      </h2>
+    <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+      <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+      <div className="z-10 text-center sm:text-left flex items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
+          <FaUserShield className="text-blue-600" /> Manage Admins
+        </h1>
+      </div>
+      <div className="z-10 text-center sm:text-left mt-2 sm:mt-0">
+        <p className="text-slate-500 text-sm font-medium">Overview and track admin accounts</p>
+      </div>
+    </div>
 
-      {admins.length === 0 ? (
-        <p className="text-center text-gray-500 text-sm">
-          No admins added yet.
+    {/* Summary Cards */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <SummaryCard title="Total Admins" count={summary.total} icon={<FaUsers size={24} />} colorClass="text-blue-600" />
+      <SummaryCard title="Super Admins" count={summary.superAdmins} icon={<FaUserShield size={24} />} colorClass="text-emerald-600" />
+      <SummaryCard title="Normal Admins" count={summary.normalAdmins} icon={<FaUserTie size={24} />} colorClass="text-indigo-600" />
+      <SummaryCard title="Active Accounts" count={summary.active} icon={<FaUserCheck size={24} />} colorClass="text-amber-500" />
+    </div>
+
+    {/* Filters */}
+    <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <input 
+          type="text" 
+          name="firstName" 
+          placeholder="Search First Name" 
+          value={filters.firstName} 
+          onChange={handleFilterChange} 
+          className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" 
+        />
+        <input 
+          type="text" 
+          name="username" 
+          placeholder="Search Username" 
+          value={filters.username} 
+          onChange={handleFilterChange} 
+          className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" 
+        />
+        <input 
+          type="text" 
+          name="city" 
+          placeholder="Search City" 
+          value={filters.city} 
+          onChange={handleFilterChange} 
+          className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" 
+        />
+      </div>
+    </div>
+
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      {filteredAdmins.length === 0 ? (
+        <p className="p-8 text-center text-slate-500 text-sm">
+          No admins found.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border border-gray-300 rounded-lg overflow-hidden">
             <thead>
-              <tr className="bg-gray-800 text-white text-sm">
+              <tr className="bg-slate-900 text-white text-sm sm:text-base">
                 <th className="p-3 text-left">First Name</th>
                 <th className="p-3 text-left hidden sm:table-cell">Username</th>
                 <th className="p-3 text-left hidden md:table-cell">Email</th>
@@ -154,38 +239,33 @@ const ManageAdmins = () => {
                 <th className="p-3 text-left hidden xl:table-cell">Home Address</th>
                 <th className="p-3 text-center">View</th>
                 <th className="p-3 text-center">Edit</th>
-                <th className="p-3 text-center">Delete</th>
+                <th className="p-3 text-center">Del</th>
               </tr>
             </thead>
 
             <tbody>
               {currentAdmins.map((admin) => (
-                <tr key={admin._id} className="border-b border-gray-200 hover:bg-gray-100 transition text-sm">
-                  <td className="py-3 px-3">{admin.firstName}</td>
-                  <td className="py-3 px-3 hidden sm:table-cell text-blue-600 font-semibold">
-                    {admin.username}
-                  </td>
-                  <td className="py-3 px-3 hidden md:table-cell">{admin.email}</td>
-                  <td className="py-3 px-3 hidden lg:table-cell">{admin.address?.city || "N/A"}</td>
-                  <td className="py-3 px-3 hidden lg:table-cell">{admin.address?.state || "N/A"}</td>
-                  <td className="py-3 px-3 hidden xl:table-cell">{admin.position || "N/A"}</td>
-                  <td className="py-3 px-3 hidden xl:table-cell">{admin.address?.homeAddress || "N/A"}</td>
-
-                  <td className="py-3 px-3 text-center">
+                <tr key={admin._id} className="border-b border-gray-200 hover:bg-gray-50 transition text-xs sm:text-sm">
+                  <td className="p-3 font-medium">{admin.firstName}</td>
+                  <td className="p-3 hidden sm:table-cell text-blue-600 font-semibold">{admin.username}</td>
+                  <td className="p-3 hidden md:table-cell">{admin.email}</td>
+                  <td className="p-3 hidden lg:table-cell">{admin.address?.city || "N/A"}</td>
+                  <td className="p-3 hidden lg:table-cell">{admin.address?.state || "N/A"}</td>
+                  <td className="p-3 hidden xl:table-cell">{admin.position || "N/A"}</td>
+                  <td className="p-3 hidden xl:table-cell">{admin.address?.homeAddress || "N/A"}</td>
+                  <td className="p-3 text-center">
                     <button onClick={() => setSelectedAdmin(admin)} className="text-green-600 hover:text-green-800">
-                      <FaEye size={18} />
+                      <FaEye size={16} />
                     </button>
                   </td>
-
-                  <td className="py-3 px-3 text-center">
+                  <td className="p-3 text-center">
                     <button onClick={() => handleEdit(admin)} className="text-blue-600 hover:text-blue-800">
-                      <FaEdit size={18} />
+                      <FaEdit size={16} />
                     </button>
                   </td>
-
-                  <td className="py-3 px-3 text-center">
+                  <td className="p-3 text-center">
                     <button onClick={() => handleDelete(admin._id)} className="text-red-600 hover:text-red-800">
-                      <FaTrash size={18} />
+                      <FaTrash size={16} />
                     </button>
                   </td>
                 </tr>
@@ -196,22 +276,22 @@ const ManageAdmins = () => {
       )}
 
       {/* Pagination */}
-      {admins.length > adminsPerPage && (
-        <div className="flex justify-center items-center mt-5 space-x-3">
+      {filteredAdmins.length > adminsPerPage && (
+        <div className="flex justify-center items-center p-4 gap-3 border-t border-slate-100 bg-white">
           <button onClick={handlePrev} disabled={currentPage === 1}
-            className={`px-4 py-1 rounded text-white text-sm font-medium ${
-              currentPage === 1 ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+            className={`px-3 py-1 rounded text-xs text-white ${
+              currentPage === 1 ? "bg-slate-400" : "bg-blue-600 hover:bg-blue-700"
             }`}>
             Previous
           </button>
 
-          <span className="text-gray-700 text-sm font-medium">
+          <span className="text-xs text-slate-700 font-medium">
             Page {currentPage} of {totalPages}
           </span>
 
           <button onClick={handleNext} disabled={currentPage === totalPages}
-            className={`px-4 py-1 rounded text-white text-sm font-medium ${
-              currentPage === totalPages ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+            className={`px-3 py-1 rounded text-xs text-white ${
+              currentPage === totalPages ? "bg-slate-400" : "bg-blue-600 hover:bg-blue-700"
             }`}>
             Next
           </button>
@@ -221,7 +301,7 @@ const ManageAdmins = () => {
 
     {/* View Modal */}
     {selectedAdmin && (
-      <div className="fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm z-50">
+      <div className="fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm z-50 p-3">
         <div className="bg-white p-6 rounded-xl shadow-xl w-[85%] max-w-md">
           <h3 className="text-xl font-bold mb-5 text-center text-gray-900">
             Admin Details

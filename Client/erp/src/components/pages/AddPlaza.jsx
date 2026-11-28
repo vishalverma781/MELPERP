@@ -65,13 +65,16 @@ const AddPlaza = () => {
   };
 
 return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 p-10 md:ml-60 px-4 sm:px-6 py-6">
+  <div className="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
     
-    <div className="bg-white shadow-xl rounded-xl w-full max-w-3xl mx-auto p-10 border border-gray-200">
+    <div className="bg-white shadow-sm rounded-2xl border border-slate-100 w-full max-w-3xl mx-auto p-10 border border-gray-200">
       
-      <h2 className="text-xl sm:text-2xl font-bold text-center mb-5 text-gray-900">
-        ➕ Add Plaza
-      </h2>
+      <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">➕ Add Plaza</h1>
+        </div>
+      </div>
 
       <form
         onSubmit={handleSubmit}
@@ -102,7 +105,7 @@ return (
         <div className="sm:col-span-2 text-center mt-2">
           <button
             type="submit"
-            className="px-5 py-2 bg-gray-800 text-white rounded text-xs sm:text-sm font-semibold hover:bg-gray-900 transition"
+            className="px-5 py-2 bg-slate-800 text-white rounded text-xs sm:text-sm font-semibold hover:bg-slate-700 transition"
           >
             Add Plaza
           </button>
@@ -117,7 +120,7 @@ return (
 // Input Field
 const InputField = ({ label, name, value, onChange, placeholder, icon }) => (
   <div>
-    <label className="block mb-1 font-semibold text-xs text-gray-700">
+    <label className="block mb-1 font-semibold text-xs text-slate-700">
       {label}
     </label>
 
@@ -148,7 +151,7 @@ const SelectField = ({ label, name, value, onChange, icon, options }) => {
   return (
     <div className="relative">
       
-      <label className="block mb-1 font-semibold text-xs text-gray-700">
+      <label className="block mb-1 font-semibold text-xs text-slate-700">
         {label}
       </label>
 
@@ -168,7 +171,7 @@ const SelectField = ({ label, name, value, onChange, icon, options }) => {
         </div>
 
         <FaChevronDown 
-          className={`text-gray-500 transition-transform duration-200 ${
+          className={`text-slate-500 transition-transform duration-200 ${
             open ? "rotate-180" : ""
           }`} 
         />

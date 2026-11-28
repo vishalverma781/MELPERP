@@ -88,14 +88,17 @@ const AddAdmin = ({ admins, setAdmins }) => {
   };
 
  return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 md:ml-60 px-10 sm:px-6 lg:px-8 py-6">
+  <div className="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8 px-10 sm:px-6 lg:px-8 py-6">
     
-    <div className="bg-white shadow-xl rounded-xl w-full max-w-4xl mx-auto p-10 sm:p-7 border border-gray-200">
+    <div className="bg-white shadow-sm rounded-2xl border border-slate-100 w-full max-w-4xl mx-auto p-10 sm:p-7 border border-gray-200">
       
-      <h2 className="text-xl font-bold text-center text-gray-800 mb-5">
-        Add Admin
-        <span className="block w-14 h-1 bg-gray-800 mx-auto mt-2 rounded-full"></span>
-      </h2>
+      <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Add Admin
+        <span className="block w-14 h-1 bg-slate-800 mx-auto mt-2 rounded-full"></span></h1>
+        </div>
+      </div>
 
       {/* Form */}
       <form
@@ -203,7 +206,7 @@ const AddAdmin = ({ admins, setAdmins }) => {
             type="submit"
             className="w-full sm:w-1/2 py-2 text-sm font-semibold text-white 
                        rounded-md shadow 
-                       bg-gray-800 hover:bg-gray-900 transition"
+                       bg-slate-800 hover:bg-slate-700 transition"
           >
             Add Admin
           </button>
@@ -227,7 +230,7 @@ const InputField = ({
   ...rest
 }) => (
   <div>
-    <label className="block text-gray-700 font-medium mb-1 text-sm">
+    <label className="block text-slate-700 font-medium mb-1 text-sm">
       {label}
     </label>
 

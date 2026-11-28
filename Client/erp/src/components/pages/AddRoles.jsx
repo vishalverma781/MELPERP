@@ -152,14 +152,17 @@ const AddRoles = ({ setRoles }) => {
   };
 
 return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all p-10 duration-300 p-10 md:ml-90 px-4 sm:px-6 py-6">
+  <div className="w-full min-h-[calc(100vh-72px)] flex items-center justify-center p-4 sm:p-6 lg:p-8">
     
-    <div className="bg-white shadow-xl rounded-xl w-full max-w-3xl mx-auto p-10 border border-gray-200">
+    <div className="bg-white shadow-xl rounded-2xl border border-slate-200/80 w-full max-w-2xl p-6 sm:p-8">
       
-      <h2 className="text-xl font-bold text-center text-gray-800 mb-6">
-        Change Roles
-        <span className="block w-16 h-1 bg-gray-800 mx-auto mt-2 rounded-full"></span>
-      </h2>
+      <div className="w-full bg-slate-50/70 px-6 py-4 mb-6 rounded-xl border border-slate-100 flex flex-col items-center justify-center relative overflow-hidden text-center">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Change Roles
+        <span className="block w-16 h-1 bg-slate-800 mx-auto mt-2 rounded-full"></span></h1>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
@@ -226,7 +229,7 @@ return (
 
         {/* Date Picker */}
         <div>
-          <label className="block text-gray-700 font-medium mb-1 text-sm">From Date</label>
+          <label className="block text-slate-700 font-medium mb-1 text-sm">From Date</label>
           <div className="flex items-center border border-gray-300 rounded-lg px-3 bg-white">
             <FaCalendarAlt className="text-gray-400 mr-2 text-sm" />
             <DatePicker
@@ -243,7 +246,7 @@ return (
         <div className="text-center pt-2">
           <button
             type="submit"
-            className="w-full sm:w-1/2 py-2 text-sm font-semibold text-white rounded-lg bg-gray-800 hover:bg-gray-900 transition"
+            className="w-full sm:w-1/2 py-2.5 text-sm font-bold text-white rounded-xl bg-slate-900 hover:bg-slate-800 transition shadow-md"
           >
             Assign Role
           </button>
@@ -273,7 +276,7 @@ const SelectField = ({
     <div className="relative">
       
       {/* Label */}
-      <label className="block text-gray-700 font-medium mb-1 text-sm">
+      <label className="block text-slate-700 font-medium mb-1 text-sm">
         {label}
       </label>
 
@@ -287,14 +290,14 @@ const SelectField = ({
       >
         <div className="flex items-center space-x-2">
           {icon}
-          <span className={`text-gray-700 text-sm ${value ? "font-semibold" : ""}`}>
+          <span className={`text-slate-700 text-sm ${value ? "font-semibold" : ""}`}>
             {options.find(o => o.value === value)?.label || `Select ${label}`}
           </span>
         </div>
 
         {/* Dropdown Icon */}
         <FaChevronDown 
-          className={`text-gray-500 text-sm transform transition-transform duration-200 
+          className={`text-slate-500 text-sm transform transition-transform duration-200 
           ${isOpen ? "rotate-180" : "rotate-0"}`} 
         />
       </div>
@@ -309,7 +312,7 @@ const SelectField = ({
               key={idx}
               onClick={() => handleSelect(opt)}
               className={`px-3 py-2 text-sm cursor-pointer 
-              ${opt.value === value ? "font-semibold text-gray-800" : "text-gray-700"} 
+              ${opt.value === value ? "font-semibold text-slate-800" : "text-slate-700"} 
               hover:bg-gray-100 transition`}
             >
               {opt.label}

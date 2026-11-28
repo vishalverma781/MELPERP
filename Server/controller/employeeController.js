@@ -1,6 +1,8 @@
 import Employee from "../model/EmployeeModel.js";
+import { createNotification } from "./notificationController.js";
 import jwt from "jsonwebtoken";
 import { dotenvVar } from "../config.js";
+import fs from "fs";
 
 // ================== GET ALL EMPLOYEES ==================
 export const getEmployees = async (req, res) => {
@@ -36,9 +38,21 @@ export const addEmployee = async (req, res) => {
     // ✅ Trim username
     if (data.username) data.username = data.username.trim();
 
-    // ✅ Profile pic handling
-    if (req.file) {
-      data.profilePic = "uploads/" + req.file.filename;
+    // ✅ Profile pic and Document handling (Persist as Base64 in MongoDB so it never gets lost on deploy)
+    if (req.files) {
+      if (req.files.profilePic && req.files.profilePic[0]) {
+        try {
+          const file = req.files.profilePic[0];
+          const fileBuffer = fs.readFileSync(file.path);
+          const mime = file.mimetype || "image/jpeg";
+          data.profilePic = `data:${mime};base64,${fileBuffer.toString("base64")}`;
+        } catch {
+          data.profilePic = "uploads/" + req.files.profilePic[0].filename;
+        }
+      }
+      if (req.files.document && req.files.document[0]) {
+        data.document = req.files.document[0].filename;
+      }
     }
 
     // ✅ Date formatting
@@ -48,6 +62,9 @@ export const addEmployee = async (req, res) => {
     // ✅ Save employee (password plain text hi rahega)
     const employee = new Employee(data);
     await employee.save();
+
+    // Trigger Notification
+    await createNotification(`New employee added: ${data.fullName}`, "EMPLOYEE_ADD");
 
     res.status(201).json({ message: "Employee added successfully", employee });
   } catch (error) {
@@ -60,9 +77,21 @@ export const updateEmployee = async (req, res) => {
   try {
     const updates = { ...req.body };
 
-    // ✅ Profile pic handling
-    if (req.file) {
-      updates.profilePic = "uploads/" + req.file.filename;
+    // ✅ Profile pic and Document handling (Persist as Base64 in MongoDB so it never gets lost on deploy)
+    if (req.files) {
+      if (req.files.profilePic && req.files.profilePic[0]) {
+        try {
+          const file = req.files.profilePic[0];
+          const fileBuffer = fs.readFileSync(file.path);
+          const mime = file.mimetype || "image/jpeg";
+          updates.profilePic = `data:${mime};base64,${fileBuffer.toString("base64")}`;
+        } catch {
+          updates.profilePic = "uploads/" + req.files.profilePic[0].filename;
+        }
+      }
+      if (req.files.document && req.files.document[0]) {
+        updates.document = req.files.document[0].filename;
+      }
     }
 
     const employee = await Employee.findByIdAndUpdate(req.params.id, updates, {
@@ -78,6 +107,52 @@ export const updateEmployee = async (req, res) => {
   }
 };
 
+// ================== UPDATE EMPLOYEE PHOTO (Base64 in MongoDB) ==================
+export const updateEmployeePhoto = async (req, res) => {
+  try {
+    const { id } = req.params;
+    let photoData = null;
+
+    if (req.files && req.files.profilePic && req.files.profilePic[0]) {
+      const file = req.files.profilePic[0];
+      try {
+        const buffer = fs.readFileSync(file.path);
+        const mime = file.mimetype || "image/jpeg";
+        photoData = `data:${mime};base64,${buffer.toString("base64")}`;
+      } catch {
+        photoData = "uploads/" + file.filename;
+      }
+    } else if (req.file) {
+      try {
+        const buffer = fs.readFileSync(req.file.path);
+        const mime = req.file.mimetype || "image/jpeg";
+        photoData = `data:${mime};base64,${buffer.toString("base64")}`;
+      } catch {
+        photoData = "uploads/" + req.file.filename;
+      }
+    } else if (req.body.profilePic) {
+      photoData = req.body.profilePic;
+    }
+
+    if (!photoData) {
+      return res.status(400).json({ message: "No photo file provided" });
+    }
+
+    const employee = await Employee.findByIdAndUpdate(
+      id,
+      { profilePic: photoData },
+      { new: true }
+    );
+
+    if (!employee) return res.status(404).json({ message: "Employee not found" });
+
+    res.status(200).json(employee);
+  } catch (error) {
+    console.error("Error updating employee photo:", error);
+    res.status(500).json({ message: "Failed to update employee photo", error: error.message });
+  }
+};
+
 // ================== DELETE EMPLOYEE ==================
 export const deleteEmployee = async (req, res) => {
   try {
@@ -86,6 +161,21 @@ export const deleteEmployee = async (req, res) => {
     res.status(200).json({ message: "Employee deleted successfully" });
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+};
+
+// Toggle Employee Status
+export const toggleEmployeeStatus = async (req, res) => {
+  try {
+    const employee = await Employee.findById(req.params.id);
+    if (!employee) return res.status(404).json({ message: "Employee not found" });
+
+    employee.isActive = !employee.isActive;
+    await employee.save();
+
+    res.status(200).json({ message: `Employee status updated to ${employee.isActive ? 'Active' : 'Inactive'}`, isActive: employee.isActive });
+  } catch (error) {
+    res.status(500).json({ message: "Error toggling employee status", error });
   }
 };
 
@@ -105,6 +195,10 @@ export const loginEmployee = async (req, res) => {
 
     if (employee.password !== password) {
       return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    if (employee.isActive === false) {
+      return res.status(403).json({ message: "Account is inactive. Please contact admin." });
     }
 
     

@@ -14,7 +14,9 @@ function authenticateToken(req, res, next) {
 
   jwt.verify(token, dotenvVar.JWT_SECRET, (err, user) => {
     if (err) {
-      console.log(err);
+      if (err.name !== 'TokenExpiredError') {
+        console.error("JWT Error:", err.message);
+      }
       return res.status(403).json({ message: "Invalid token, please login again" });
     }
 

@@ -156,25 +156,28 @@ const PayrollForm = () => {
   };
 
 return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 md:ml-30 pl-1 pr-2 py-6">
-    <div className="bg-white rounded-xl shadow-xl p-10 sm:p-6 border border-gray-200 max-w-6xl mx-auto">
+  <div className="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8 pl-1 pr-2 py-6">
+    <div className="bg-white rounded-2xl shadow-xl p-10 sm:p-6 border border-gray-200 max-w-6xl mx-auto">
 
       {/* Heading */}
-      <h1 className="text-2xl font-bold text-gray-900 mb-5 text-center">
+      <h1 className="text-2xl font-bold text-slate-800 mb-5 text-center">
         Payroll Management
       </h1>
 
       {/* Payroll Form */}
       <div className="border border-gray-300 rounded-xl p-3 sm:p-5 mb-5 bg-gray-50 shadow-sm max-w-4xl mx-auto">
-        <h2 className="text-xl font-bold text-gray-900 mb-4 text-center">
-          Payroll Records
-        </h2>
+        <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Payroll Records</h1>
+        </div>
+      </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-3">
 
           {/* Employee */}
           <div className="flex flex-col">
-            <label className="text-gray-700 text-sm mb-1 font-medium">Select Employee</label>
+            <label className="text-slate-700 text-sm mb-1 font-medium">Select Employee</label>
             <select
               value={employee?._id || ""}
               onChange={(e) => handleEmployeeSelect(e.target.value)}
@@ -191,7 +194,7 @@ return (
 
           {/* Month */}
           <div className="flex flex-col">
-            <label className="text-gray-700 text-sm mb-1 font-medium">Month</label>
+            <label className="text-slate-700 text-sm mb-1 font-medium">Month</label>
             <input
               type="month"
               value={month}
@@ -202,9 +205,9 @@ return (
 
           {/* Date */}
           <div className="flex flex-col">
-            <label className="text-gray-700 text-sm mb-1 font-medium">Date</label>
+            <label className="text-slate-700 text-sm mb-1 font-medium">Date</label>
             <div className="flex items-center border border-gray-300 rounded-md px-2 py-1 bg-white">
-              <FaCalendarAlt className="text-gray-500 mr-2 text-sm" />
+              <FaCalendarAlt className="text-slate-500 mr-2 text-sm" />
               <input
                 type="date"
                 value={markDate}
@@ -218,7 +221,7 @@ return (
         {/* Leaves, Salary, Expense */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
           <div className="flex flex-col">
-            <label className="text-gray-700 text-sm mb-1 font-medium">Leaves</label>
+            <label className="text-slate-700 text-sm mb-1 font-medium">Leaves</label>
             <input
               type="number"
               value={leaves}
@@ -228,7 +231,7 @@ return (
           </div>
 
           <div className="flex flex-col">
-            <label className="text-gray-700 text-sm mb-1 font-medium">Salary (₹)</label>
+            <label className="text-slate-700 text-sm mb-1 font-medium">Salary (₹)</label>
             <input
               type="number"
               value={salary}
@@ -238,7 +241,7 @@ return (
           </div>
 
           <div className="flex flex-col">
-            <label className="text-gray-700 text-sm mb-1 font-medium">Expense (₹)</label>
+            <label className="text-slate-700 text-sm mb-1 font-medium">Expense (₹)</label>
             <input
               type="number"
               value={expense}
@@ -252,7 +255,7 @@ return (
               onClick={handleSubmit}
               disabled={!isFormValid}
               className={`px-5 py-1.5 rounded-md text-sm font-semibold text-white ${
-                isFormValid ? "bg-gray-800 hover:bg-black" : "bg-gray-400 cursor-not-allowed"
+                isFormValid ? "bg-slate-800 hover:bg-black" : "bg-slate-400 cursor-not-allowed"
               }`}
             >
               Submit
@@ -265,7 +268,7 @@ return (
       <div className="overflow-x-auto rounded-md">
         <table className="w-full border border-gray-300 text-sm">
           <thead>
-            <tr className="bg-gray-800 text-white">
+            <tr className="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs uppercase tracking-wider">
               <th className="py-2 px-2 text-left">Full Name</th>
               <th className="py-2 px-2 text-left">Bank Name</th>
               <th className="py-2 px-2 text-left">Account Number</th>
@@ -304,7 +307,7 @@ return (
 
             {!previewRecord && currentRecords.length === 0 && (
               <tr>
-                <td colSpan="5" className="text-center text-gray-500 py-3 italic">
+                <td colSpan="5" className="text-center text-slate-500 py-3 italic">
                   No payroll records found
                 </td>
               </tr>
@@ -320,19 +323,19 @@ return (
             onClick={handlePrev}
             disabled={currentPage === 1}
             className={`px-4 py-1 rounded text-sm text-white ${
-              currentPage === 1 ? "bg-gray-400" : "bg-gray-900 hover:bg-black"
+              currentPage === 1 ? "bg-slate-400" : "bg-gray-900 hover:bg-black"
             }`}
           >
             Previous
           </button>
-          <span className="text-gray-700 text-sm">
+          <span className="text-slate-700 text-sm">
             Page {currentPage} of {totalPages}
           </span>
           <button
             onClick={handleNext}
             disabled={currentPage === totalPages}
             className={`px-4 py-1 rounded text-sm text-white ${
-              currentPage === totalPages ? "bg-gray-400" : "bg-gray-900 hover:bg-black"
+              currentPage === totalPages ? "bg-slate-400" : "bg-gray-900 hover:bg-black"
             }`}
           >
             Next
@@ -346,7 +349,7 @@ return (
           <div className="bg-white p-5 rounded-xl shadow-xl w-full max-w-md">
             <h3 className="text-xl font-bold mb-4 text-center">Payroll Details</h3>
 
-            <div className="space-y-2 text-gray-800 text-sm font-medium">
+            <div className="space-y-2 text-slate-800 text-sm font-medium">
               <p><span className="font-semibold">Full Name:</span> {selectedRecord.fullName}</p>
               <p><span className="font-semibold">Username:</span> {selectedRecord.username}</p>
               <p><span className="font-semibold">Phone:</span> {selectedRecord.phone}</p>

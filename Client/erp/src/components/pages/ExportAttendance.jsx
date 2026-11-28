@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import logo from "../../assets/logo.png";
- // ✅ Make sure logo.png is inside src/assets/
+// ✅ Make sure logo.png is inside src/assets/
 
 const ExportAttendance = () => {
   const [startDate, setStartDate] = useState("");
@@ -33,7 +33,7 @@ const ExportAttendance = () => {
     };
     fetchEmployees();
   }, []);
-  
+
   // 🔹 Generate filtered report
   const handleGenerateReport = async () => {
     if (!user || !startDate || !endDate) {
@@ -88,7 +88,7 @@ const ExportAttendance = () => {
 
     // 🔸 Add Header Text
     doc.setFontSize(16);
-    doc.text("Mahakalinfra Esolution Pvt. Ltd.", 45, 20);
+    doc.text("MahakalInfra Esolution Private Limited", 45, 20);
     doc.setFontSize(13);
     doc.text("Attendance Report", 45, 28);
     doc.line(14, 35, 195, 35); // Divider line
@@ -128,187 +128,182 @@ const ExportAttendance = () => {
   const currentRecords = records.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(records.length / recordsPerPage);
 
-   const handleNext = () =>
+  const handleNext = () =>
     currentPage < totalPages && setCurrentPage(currentPage + 1);
   const handlePrev = () =>
     currentPage > 1 && setCurrentPage(currentPage - 1);
 
- return (
-<div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 md:ml-30 pl-1 pr-2 py-6">
-    <div className="bg-white rounded-xl shadow-xl p-4 sm:p-6 border border-gray-200 max-w-6xl mx-auto">
+  return (
+    <div className="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8 pl-1 pr-2 py-6">
+      <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-6 border border-gray-200 max-w-6xl mx-auto">
 
-      {/* Heading + Buttons */}
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-5 gap-3">
-        <h1 className="text-2xl font-bold text-gray-900 text-center sm:text-left">
-          Export Attendance
-        </h1>
+        {/* Heading + Buttons */}
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-5 gap-3">
+          <h1 className="text-2xl font-bold text-slate-800 text-center sm:text-left">
+            Export Attendance
+          </h1>
 
-        <div className="flex gap-3">
-          <button
-            onClick={handleGenerateReport}
-            disabled={!user || !startDate || !endDate}
-            className={`px-4 py-1.5 rounded-md shadow text-sm font-semibold text-white transition ${
-              user && startDate && endDate
-                ? "bg-gray-800 hover:bg-black"
-                : "bg-gray-400 cursor-not-allowed"
-            }`}
-          >
-            Generate
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={handleGenerateReport}
+              disabled={!user || !startDate || !endDate}
+              className={`px-4 py-1.5 rounded-md shadow text-sm font-semibold text-white transition ${user && startDate && endDate
+                ? "bg-slate-800 hover:bg-black"
+                : "bg-slate-400 cursor-not-allowed"
+                }`}
+            >
+              Generate
+            </button>
 
-          <button
-            onClick={handleExportPDF}
-            disabled={records.length === 0}
-            className={`px-4 py-1.5 rounded-md shadow text-sm font-semibold text-white flex items-center gap-2 transition ${
-              records.length > 0
+            <button
+              onClick={handleExportPDF}
+              disabled={records.length === 0}
+              className={`px-4 py-1.5 rounded-md shadow text-sm font-semibold text-white flex items-center gap-2 transition ${records.length > 0
                 ? "bg-red-600 hover:bg-red-800"
-                : "bg-gray-400 cursor-not-allowed"
-            }`}
-          >
-            <FaFilePdf /> Export PDF
-          </button>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col md:flex-row flex-wrap items-center justify-center gap-3 mb-5">
-
-        {/* Start Date */}
-        <div className="flex flex-col w-full md:w-auto">
-          <label className="text-gray-700 text-sm mb-1">Start Date</label>
-          <div className="flex items-center border border-gray-300 rounded-md px-2 py-1 bg-white md:w-36">
-            <FaCalendarAlt className="text-gray-500 mr-2 text-sm" />
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="outline-none w-full text-sm"
-            />
+                : "bg-slate-400 cursor-not-allowed"
+                }`}
+            >
+              <FaFilePdf /> Export PDF
+            </button>
           </div>
         </div>
 
-        {/* End Date */}
-        <div className="flex flex-col w-full md:w-auto">
-          <label className="text-gray-700 text-sm mb-1">End Date</label>
-          <div className="flex items-center border border-gray-300 rounded-md px-2 py-1 bg-white md:w-36">
-            <FaCalendarAlt className="text-gray-500 mr-2 text-sm" />
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="outline-none w-full text-sm"
-            />
+        {/* Filters */}
+        <div className="flex flex-col md:flex-row flex-wrap items-center justify-center gap-3 mb-5">
+
+          {/* Start Date */}
+          <div className="flex flex-col w-full md:w-auto">
+            <label className="text-slate-700 text-sm mb-1">Start Date</label>
+            <div className="flex items-center border border-gray-300 rounded-md px-2 py-1 bg-white md:w-36">
+              <FaCalendarAlt className="text-slate-500 mr-2 text-sm" />
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="outline-none w-full text-sm"
+              />
+            </div>
+          </div>
+
+          {/* End Date */}
+          <div className="flex flex-col w-full md:w-auto">
+            <label className="text-slate-700 text-sm mb-1">End Date</label>
+            <div className="flex items-center border border-gray-300 rounded-md px-2 py-1 bg-white md:w-36">
+              <FaCalendarAlt className="text-slate-500 mr-2 text-sm" />
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="outline-none w-full text-sm"
+              />
+            </div>
+          </div>
+
+          {/* Status */}
+          <div className="flex flex-col w-full md:w-auto">
+            <label className="text-slate-700 text-sm mb-1">Status</label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="border border-gray-300 rounded-md px-2 py-1 bg-white md:w-36 text-sm"
+            >
+              <option>All Status</option>
+              <option>Present</option>
+              <option>Absent</option>
+              <option>On Leave</option>
+              <option>WFH</option>
+            </select>
+          </div>
+
+          {/* Employee */}
+          <div className="flex flex-col w-full md:w-auto">
+            <label className="text-slate-700 text-sm mb-1">Employee</label>
+            <select
+              value={user}
+              onChange={(e) => setUser(e.target.value)}
+              className="border border-gray-300 rounded-md px-2 py-1 bg-white md:w-64 text-sm"
+            >
+              <option value="">Select Employee</option>
+              {employees.map((emp) => (
+                <option key={emp._id} value={emp.fullName}>
+                  {emp.fullName} ({emp.email})
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Status */}
-        <div className="flex flex-col w-full md:w-auto">
-          <label className="text-gray-700 text-sm mb-1">Status</label>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-gray-300 rounded-md px-2 py-1 bg-white md:w-36 text-sm"
-          >
-            <option>All Status</option>
-            <option>Present</option>
-            <option>Absent</option>
-            <option>On Leave</option>
-            <option>WFH</option>
-          </select>
-        </div>
-
-        {/* Employee */}
-        <div className="flex flex-col w-full md:w-auto">
-          <label className="text-gray-700 text-sm mb-1">Employee</label>
-          <select
-            value={user}
-            onChange={(e) => setUser(e.target.value)}
-            className="border border-gray-300 rounded-md px-2 py-1 bg-white md:w-64 text-sm"
-          >
-            <option value="">Select Employee</option>
-            {employees.map((emp) => (
-              <option key={emp._id} value={emp.fullName}>
-                {emp.fullName} ({emp.email})
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Table */}
-      {showTable && records.length > 0 && (
-        <div className="overflow-x-auto rounded-md">
-          <table className="min-w-full border border-gray-300 text-sm">
-            <thead>
-              <tr className="bg-gray-800 text-white">
-                <th className="py-2 px-2 text-left">Date</th>
-                <th className="py-2 px-2 text-left">Full Name</th>
-                <th className="py-2 px-2 text-left">Status</th>
-                <th className="py-2 px-2 text-left">Marked By</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentRecords.map((rec, idx) => (
-                <tr key={idx} className="hover:bg-gray-100 transition">
-                  <td className="py-2 px-2">
-                    {format(new Date(rec.date), "dd-MM-yyyy")}
-                  </td>
-                  <td className="py-2 px-2">{rec.fullName}</td>
-                  <td className={`py-2 px-2 font-semibold ${
-                    rec.status === "Present"
+        {/* Table */}
+        {showTable && records.length > 0 && (
+          <div className="overflow-x-auto rounded-md">
+            <table className="min-w-full border border-gray-300 text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs uppercase tracking-wider">
+                  <th className="py-2 px-2 text-left">Date</th>
+                  <th className="py-2 px-2 text-left">Full Name</th>
+                  <th className="py-2 px-2 text-left">Status</th>
+                  <th className="py-2 px-2 text-left">Marked By</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentRecords.map((rec, idx) => (
+                  <tr key={idx} className="hover:bg-gray-100 transition">
+                    <td className="py-2 px-2">
+                      {format(new Date(rec.date), "dd-MM-yyyy")}
+                    </td>
+                    <td className="py-2 px-2">{rec.fullName}</td>
+                    <td className={`py-2 px-2 font-semibold ${rec.status === "Present"
                       ? "text-green-600"
                       : rec.status === "Absent"
-                      ? "text-red-600"
-                      : rec.status === "On Leave"
-                      ? "text-yellow-600"
-                      : "text-blue-600"
-                  }`}>
-                    {rec.status}
-                  </td>
-                  <td className="py-2 px-2">{rec.markedBy}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                        ? "text-red-600"
+                        : rec.status === "On Leave"
+                          ? "text-yellow-600"
+                          : "text-blue-600"
+                      }`}>
+                      {rec.status}
+                    </td>
+                    <td className="py-2 px-2">{rec.markedBy}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {/* No Records */}
-      {showTable && records.length === 0 && (
-        <p className="text-center text-gray-500 text-sm mt-5">
-          No records found for selected filters.
-        </p>
-      )}
+        {/* No Records */}
+        {showTable && records.length === 0 && (
+          <p className="text-center text-slate-500 text-sm mt-5">
+            No records found for selected filters.
+          </p>
+        )}
 
-      {/* Pagination */}
-      {records.length > recordsPerPage && (
-        <div className="flex justify-center items-center mt-4 space-x-3">
-          <button
-            onClick={handlePrev}
-            disabled={currentPage === 1}
-            className={`px-4 py-1 rounded text-white text-sm ${
-              currentPage === 1 ? "bg-gray-400" : "bg-gray-900 hover:bg-black"
-            }`}
-          >
-            Previous
-          </button>
-          <span className="text-gray-700 text-sm">
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            onClick={handleNext}
-            disabled={currentPage === totalPages}
-            className={`px-4 py-1 rounded text-white text-sm ${
-              currentPage === totalPages ? "bg-gray-400" : "bg-gray-900 hover:bg-black"
-            }`}
-          >
-            Next
-          </button>
-        </div>
-      )}
+        {/* Pagination */}
+        {records.length > recordsPerPage && (
+          <div className="flex justify-center items-center mt-4 space-x-3">
+            <button
+              onClick={handlePrev}
+              disabled={currentPage === 1}
+              className={`px-4 py-1 rounded text-white text-sm ${currentPage === 1 ? "bg-slate-400" : "bg-gray-900 hover:bg-black"
+                }`}
+            >
+              Previous
+            </button>
+            <span className="text-slate-700 text-sm">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              onClick={handleNext}
+              disabled={currentPage === totalPages}
+              className={`px-4 py-1 rounded text-white text-sm ${currentPage === totalPages ? "bg-slate-400" : "bg-gray-900 hover:bg-black"
+                }`}
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
 
 };
 

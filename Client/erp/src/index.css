@@ -5,6 +5,9 @@ html, body {
   padding: 0;
   height: 100%;
   width: 100%;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
 }
 
 /* Hide scrollbar but keep scroll working */
@@ -18,7 +21,6 @@ html, body {
   -ms-overflow-style: none;   
 }
 
-
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -28,4 +30,3 @@ html, body {
     -ms-overflow-style: none;
   }
 }
-

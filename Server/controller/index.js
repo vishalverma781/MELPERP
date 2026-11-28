@@ -1,4 +1,4 @@
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import {dotenvVar }from "../config.js";
 
@@ -10,7 +10,7 @@ const authEssentials = {
   },
 
   createToken: (payload) => {
-    return jwt.sign(payload, dotenvVar.JWT_SECRET, { expiresIn: "1d" });
+    return jwt.sign(payload, dotenvVar.JWT_SECRET, { expiresIn: "30d" });
   },
 
   // createRefreshToken :(payload)=>{

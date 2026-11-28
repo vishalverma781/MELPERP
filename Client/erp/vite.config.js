@@ -2,16 +2,17 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+
+  base: '/erp-client/',
+
   server: {
-    port: 5173, // frontend port
+    port: 5173,
     proxy: {
-      "/api": "http://localhost:5000", // backend port
+      '/api': 'http://localhost:5000',
+      '/uploads': 'http://localhost:5000',
     },
   },
-});
-
-
+})

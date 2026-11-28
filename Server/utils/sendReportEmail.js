@@ -20,7 +20,7 @@ export const sendReportEmail = async (emails = []) => {
     // --- Generate PDF ---
     const doc = new jsPDF();
     doc.setFontSize(16);
-    doc.text("Mahakalinfra Esolution Pvt. Ltd.", 14, 20);
+    doc.text("MahakalInfra Esolution Private Limited", 14, 20);
     doc.setFontSize(13);
     doc.text("Issues Report", 14, 30);
     doc.line(14, 35, 195, 35);
@@ -70,27 +70,26 @@ export const sendReportEmail = async (emails = []) => {
 
     // --- Mail Options ---
     const mailOptions = {
-      from: `"Mahakalinfra E-Solution Pvt. Ltd. ✉️" <${
-        process.env.GMAIL_USER || "vishalvermayt@gmail.com"
-      }>`,
+      from: `"MahakalInfra Esolution Pvt. Ltd. ✉️" <${process.env.GMAIL_USER || "vishalvermayt@gmail.com"
+        }>`,
       to: [
         "vishalvermayt02@gmail.com",
         "abc@gmail.com",
         "it@mahakalinfra.in",
       ], // ✅ Fixed internal recipients
       cc: emails.length > 0 ? emails.join(",") : "", // ✅ Optional frontend mails
-      subject: "📋 Daily Issues Report | Mahakalinfra E-Solution Pvt. Ltd.",
+      subject: "📋 Daily Issues Report | MahakalInfra Esolution Pvt. Ltd.",
       html: `
         <div style="font-family: Arial, sans-serif; color: #333; padding: 15px; border: 1px solid #ddd; border-radius: 10px;">
-          <h2 style="color: #0b5394;">Mahakalinfra E-Solution Pvt. Ltd.</h2>
+          <h2 style="color: #0b5394;">MahakalInfra Esolution Private Limited</h2>
           <p>Dear Team,</p>
           <p>Please find attached the latest <strong>Issues Report</strong> generated from our system.</p>
           <p>This report contains the current status of all recorded issues across plazas and offices.</p>
 
           <p style="margin-top: 20px;">Best Regards,</p>
-          <p><strong>Mahakalinfra Reports System</strong><br/>
+          <p><strong>MahakalInfra Reports System</strong><br/>
           IT Department<br/>
-          Mahakalinfra E-Solution Pvt. Ltd.<br/>
+          MahakalInfra Esolution Private Limited<br/>
           📧 <a href="mailto:support@mahakalinfra.in">support@mahakalinfra.in</a></p>
 
           <hr style="margin-top: 25px;"/>

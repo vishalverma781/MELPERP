@@ -62,6 +62,11 @@ const authController = {
       if (!isMatch) {
         return res.status(401).json({ message: "Incorrect password" });
       }
+      
+      // 🔹 Check if Employee is active
+      if (role === "Employee" && user.isActive === false) {
+        return res.status(403).json({ message: "Account is inactive. Please contact admin." });
+      }
 
       // 🔹 Generate JWT token
   

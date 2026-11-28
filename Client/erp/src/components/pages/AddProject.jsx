@@ -20,6 +20,7 @@ const AddProject = ({ projects, setProjects }) => {
     location: "",
     assignedTo: "N/A",
     startDate: null,
+    status: "New",
   });
 
   const handleChange = (e) => {
@@ -61,6 +62,7 @@ const AddProject = ({ projects, setProjects }) => {
           location: "",
           assignedTo: "N/A",
           startDate: null,
+          status: "New",
         });
       }
     } catch (error) {
@@ -70,7 +72,7 @@ const AddProject = ({ projects, setProjects }) => {
   };
 
 return (
-  <div className="flex-1 transition-all duration-300 md:ml-60 min-h-[100vh] ">
+  <div className="flex-1 transition-all duration-300 min-h-[100vh]">
     
     {/* Scrollable area */}
     <div className="w-full h-full overflow-y-auto px-3 sm:px-6 lg:px-8 py-6">
@@ -82,10 +84,13 @@ return (
                       border border-gray-200">
 
         {/* Heading */}
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-5">
-          Add Project
-          <span className="block w-14 h-1 bg-gray-800 mx-auto mt-2 rounded-full"></span>
-        </h2>
+        <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Add Project
+          <span className="block w-14 h-1 bg-slate-800 mx-auto mt-2 rounded-full"></span></h1>
+        </div>
+      </div>
 
         {/* Form */}
         <form
@@ -141,9 +146,18 @@ return (
             options={["N/A", "Admin", "Manager", "Supervisor"]}
           />
 
+          <SelectField
+            label="Status"
+            name="status"
+            value={formData.status}
+            onChange={handleChange}
+            icon={<FaTasks className="text-gray-400 mr-2 text-sm" />}
+            options={["New", "Running", "Close"]}
+          />
+
           {/* Date Picker */}
           <div>
-            <label className="block text-gray-700 font-medium mb-1 text-sm">
+            <label className="block text-slate-700 font-medium mb-1 text-sm">
               Date of Creation
             </label>
             <div className="flex items-center border border-gray-300 rounded-lg px-3 
@@ -167,7 +181,7 @@ return (
               type="submit"
               className="w-full sm:w-1/2 py-2.5 text-sm font-semibold text-white 
                          rounded-lg shadow 
-                         bg-gray-800 hover:bg-gray-900 
+                         bg-slate-800 hover:bg-slate-700 
                          transition transform hover:scale-105"
             >
               Add Project
@@ -186,7 +200,7 @@ return (
 // ✅ Reusable Input Field
 const InputField = ({ label, name, placeholder, type = "text", value, onChange, icon, ...rest }) => (
   <div>
-    <label className="block text-gray-700 font-medium mb-2 text-lg">{label}</label>
+    <label className="block text-slate-700 font-medium mb-2 text-lg">{label}</label>
     <div className="flex items-center border border-gray-300 rounded-xl px-4 shadow-sm 
       focus-within:border-gray-800 focus-within:ring-2 focus-within:ring-gray-800/20
       transition-all duration-300 bg-white">
@@ -215,7 +229,7 @@ const SelectField = ({ label, name, value, onChange, icon, options }) => {
 
   return (
     <div className="relative">
-      <label className="block text-gray-700 font-medium text-lg">{label}</label>
+      <label className="block text-slate-700 font-medium text-lg">{label}</label>
       <div
         onClick={() => setOpen(!open)}
         className="flex items-center justify-between border border-gray-300 rounded-xl px-2 py-2 shadow-sm 
@@ -223,10 +237,10 @@ const SelectField = ({ label, name, value, onChange, icon, options }) => {
       >
         <div className="flex items-center space-x-2">
           {icon}
-          <span className="text-gray-700 text-lg">{value}</span>
+          <span className="text-slate-700 text-lg">{value}</span>
         </div>
         <FaChevronDown
-          className={`text-gray-500 transform transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"}`}
+          className={`text-slate-500 transform transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"}`}
         />
       </div>
 
@@ -237,7 +251,7 @@ const SelectField = ({ label, name, value, onChange, icon, options }) => {
               key={idx}
               onClick={() => handleSelect(opt)}
               className={`px-4 py-3 text-lg cursor-pointer hover:bg-gray-100 transition 
-                ${opt === value ? "bg-gray-50 font-semibold" : "text-gray-700"}`}
+                ${opt === value ? "bg-gray-50 font-semibold" : "text-slate-700"}`}
             >
               {opt}
             </li>

@@ -18,6 +18,7 @@ const defaultFormData = {
   state: "",
   street: "",
   profilePic: null,
+  document: null,
   qualification: "Select Qualification",
   university: "",
   passingYear: "",
@@ -54,8 +55,43 @@ const [departments, setDepartments] = useState([]);
   }, []);
 
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
-  const handleFileChange = (e) => setFormData({ ...formData, profilePic: e.target.files[0] });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    let formattedValue = value;
+
+    const titleCaseFields = [
+      "fullName", "city", "state", "street", 
+      "university", "designation", "bankName"
+    ];
+
+    if (titleCaseFields.includes(name)) {
+      // Capitalize first letter of every word
+      formattedValue = value.replace(/\b\w/g, (char) => char.toUpperCase());
+    } else if (name === "email" || name === "username") {
+      formattedValue = value.toLowerCase();
+    } else if (name === "ifsc") {
+      formattedValue = value.toUpperCase();
+    }
+
+    setFormData({ ...formData, [name]: formattedValue });
+  };
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData((prev) => ({
+          ...prev,
+          profilePic: file,
+          profilePicBase64: reader.result,
+        }));
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setFormData((prev) => ({ ...prev, profilePic: null, profilePicBase64: null }));
+    }
+  };
+  const handleDocumentChange = (e) => setFormData({ ...formData, document: e.target.files[0] });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,12 +113,16 @@ const [departments, setDepartments] = useState([]);
       Object.entries(formData).forEach(([key, value]) => {
         if ((key === "dob" || key === "joinDate") && value instanceof Date) {
           data.append(key, value.toISOString());
-        } else if (key === "profilePic" && value instanceof File) {
+        } else if ((key === "profilePic" || key === "document") && value instanceof File) {
           data.append(key, value);
         } else {
           data.append(key, value ?? "");
         }
       });
+
+      if (formData.profilePicBase64) {
+        data.append("profilePicBase64", formData.profilePicBase64);
+      }
 
  const res = await fetch(`${import.meta.env.VITE_API_URL}/employees`, {
         method: "POST",
@@ -107,17 +147,17 @@ const [departments, setDepartments] = useState([]);
   };
 
 return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 md:ml-60 px-10 sm:px-6 lg:px-8 py-6">
+  <div className="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8 px-10 sm:px-6 lg:px-8 py-6">
     
     <div className="bg-white shadow rounded-xl p-10 w-full max-w-3xl mx-auto p-5 border border-gray-200">
       
       {/* Heading */}
-      <h1 className="text-lg font-bold text-center text-gray-800 mb-4">
+      <h1 className="text-lg font-bold text-center text-slate-800 mb-4">
         {step === 1 && "👤 Personal Details"}
         {step === 2 && "🎓 Education Details"}
         {step === 3 && "💼 Employment Details"}
         {step === 4 && "🏦 Bank Details"}
-        <span className="block w-10 h-1 bg-gray-800 mx-auto mt-1 rounded-full"></span>
+        <span className="block w-10 h-1 bg-slate-800 mx-auto mt-1 rounded-full"></span>
       </h1>
 
       <form 
@@ -156,7 +196,7 @@ return (
               value={formData.street} onChange={handleChange} icon={<FaMapMarkerAlt />} required />
 
             <div className="sm:col-span-2">
-              <label className="block text-gray-700 font-medium mb-1 text-sm">
+              <label className="block text-slate-700 font-medium mb-1 text-sm">
                 Profile Picture
               </label>
               <input
@@ -164,8 +204,20 @@ return (
                 accept="image/*"
                 onChange={handleFileChange}
                 className="w-full border px-3 py-2 rounded-md text-sm"
-                required
+                required={!formData.profilePic}
               />
+              {formData.profilePic && (
+                <div className="flex items-center gap-2 mt-2">
+                  <img
+                    src={URL.createObjectURL(formData.profilePic)}
+                    alt="Preview"
+                    className="w-10 h-10 rounded-full object-cover border border-emerald-400 shadow-xs"
+                  />
+                  <p className="text-xs text-emerald-600 font-semibold truncate">
+                    Selected: {formData.profilePic.name}
+                  </p>
+                </div>
+              )}
             </div>
           </>
         )}
@@ -244,6 +296,23 @@ return (
               placeholder="HDFC0001234"
               value={formData.ifsc} onChange={handleChange}
               icon={<FaUniversity />} required />
+              
+            <div className="sm:col-span-2">
+              <label className="block text-slate-700 font-medium mb-1 text-sm">
+                Upload Document (All IDs in single PDF, Optional)
+              </label>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx,image/*"
+                onChange={handleDocumentChange}
+                className="w-full border px-3 py-2 rounded-md text-sm"
+              />
+              {formData.document && (
+                <p className="text-sm text-green-600 mt-1">
+                  Selected: {formData.document.name}
+                </p>
+              )}
+            </div>
           </>
         )}
 
@@ -253,7 +322,7 @@ return (
             <button
               type="button"
               onClick={()=>setStep(step-1)}
-              className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md text-sm font-semibold"
+              className="px-4 py-2 bg-gray-300 text-slate-700 rounded-md text-sm font-semibold"
             >
               ⬅ Back
             </button>
@@ -262,7 +331,7 @@ return (
           <button
             type="submit"
             className={`ml-auto px-5 py-2 rounded-md text-sm font-semibold text-white ${
-              step < 4 ? "bg-gray-800 hover:bg-gray-900" : "bg-green-600 hover:bg-green-700"
+              step < 4 ? "bg-slate-800 hover:bg-slate-700" : "bg-green-600 hover:bg-green-700"
             }`}
           >
             {step < 4 ? "Next ➡" : "✅ Submit"}
@@ -279,7 +348,7 @@ return (
 // ✅ InputField Component
 const InputField = ({label,name,placeholder,type="text",value,onChange,icon,required}) => (
   <div>
-    <label className="block text-gray-700 text-sm font-medium mb-1">{label}</label>
+    <label className="block text-slate-700 text-sm font-medium mb-1">{label}</label>
     <div className="flex items-center border border-gray-300 rounded-md px-3 bg-white">
       {icon && <span className="text-gray-400 mr-2 text-sm">{icon}</span>}
       <input
@@ -299,7 +368,7 @@ const InputField = ({label,name,placeholder,type="text",value,onChange,icon,requ
 // ✅ SelectField Component
 const SelectField = ({label,name,value,onChange,icon,options,required}) => (
   <div>
-    <label className="block text-gray-700 text-sm font-medium mb-1">{label}</label>
+    <label className="block text-slate-700 text-sm font-medium mb-1">{label}</label>
     <div className="flex items-center border border-gray-300 rounded-md px-3 py-2 bg-white">
       {icon && <span className="text-gray-400 mr-2 text-sm">{icon}</span>}
       <select
@@ -321,7 +390,7 @@ const SelectField = ({label,name,value,onChange,icon,options,required}) => (
 // ✅ DateField Component
 const DateField = ({label,selected,onChange,required}) => (
   <div>
-    <label className="block text-gray-700 text-sm font-medium mb-1">{label}</label>
+    <label className="block text-slate-700 text-sm font-medium mb-1">{label}</label>
     <div className="flex items-center border border-gray-300 rounded-md px-3 py-2 bg-white">
       <FaCalendarAlt className="text-gray-400 mr-2 text-sm"/>
       <DatePicker
@@ -331,6 +400,11 @@ const DateField = ({label,selected,onChange,required}) => (
         required={required}
         placeholderText="DD/MM/YYYY"
         className="w-full text-sm outline-none bg-transparent"
+        showMonthDropdown
+        showYearDropdown
+        dropdownMode="select"
+        scrollableYearDropdown
+        yearDropdownItemNumber={100}
       />
     </div>
   </div>

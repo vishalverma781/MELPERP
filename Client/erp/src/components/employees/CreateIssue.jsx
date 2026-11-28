@@ -3,6 +3,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { FaBug, FaCalendarAlt, FaClock, FaChevronDown } from "react-icons/fa";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 const CreateIssue = ({ createdIssues, setCreatedIssues }) => {
   const [formData, setFormData] = useState({
@@ -31,7 +32,12 @@ const CreateIssue = ({ createdIssues, setCreatedIssues }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.issueType || !formData.description || !formData.date) {
-      alert("Please fill all fields!");
+      Swal.fire({
+        icon: "warning",
+        title: "Required Fields",
+        text: "Please fill all required fields!",
+        confirmButtonColor: "#3b82f6",
+      });
       return;
     }
 
@@ -45,23 +51,36 @@ const CreateIssue = ({ createdIssues, setCreatedIssues }) => {
 
       // Add newly created issue to state
       setCreatedIssues(prev => [...prev, response.data]);
-      alert("Issue submitted successfully!");
+      Swal.fire({
+        icon: "success",
+        title: "Issue Reported! 🐞",
+        text: "Your issue has been submitted successfully.",
+        confirmButtonColor: "#10b981",
+      });
       setFormData({ issueType: "", description: "", date: null, time: "" });
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.msg || "Error submitting issue");
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: err.response?.data?.msg || "Error submitting issue",
+        confirmButtonColor: "#ef4444",
+      });
     }
   };
 
 return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 p-10 md:ml-60 px-4 sm:px-6 py-6">
+  <div className="w-full min-h-screen bg-slate-50 p-3 sm:p-6 lg:p-8">
     
-    <div className="bg-white shadow-xl rounded-xl w-full max-w-3xl mx-auto p-10 border border-gray-200">
+    <div className="bg-white shadow-sm rounded-2xl border border-slate-100 w-full max-w-3xl mx-auto p-4 sm:p-8">
 
-      <h2 className="text-xl p-10 font-bold text-center text-gray-800 mb-4">
-        Generate Your Issues
-        <span className="block w-12 h-0.5 bg-gray-800 mx-auto mt-2 rounded-full"></span>
-      </h2>
+      <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Generate Your Issues
+        <span className="block w-12 h-0.5 bg-slate-800 mx-auto mt-2 rounded-full"></span></h1>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
 
@@ -78,7 +97,7 @@ return (
 
         {/* Description */}
         <div>
-          <label className="block text-gray-700 font-medium mb-1 text-sm">
+          <label className="block text-slate-700 font-medium mb-1 text-sm">
             Issue Description
           </label>
           <textarea
@@ -93,7 +112,7 @@ return (
 
         {/* Date */}
         <div>
-          <label className="block text-gray-700 font-medium mb-1 text-sm">
+          <label className="block text-slate-700 font-medium mb-1 text-sm">
             Select Date
           </label>
           <div className="flex items-center border border-gray-300 rounded-lg px-2 bg-white">
@@ -112,7 +131,7 @@ return (
         {/* Time */}
         {formData.time && (
           <div>
-            <label className="block text-gray-700 font-medium mb-1 text-sm">
+            <label className="block text-slate-700 font-medium mb-1 text-sm">
               Time
             </label>
             <div className="flex items-center border border-gray-300 rounded-lg px-2 bg-white">
@@ -133,7 +152,7 @@ return (
             type="submit"
             className="w-full sm:w-1/2 py-1.5 text-sm font-semibold 
                        text-white rounded-lg shadow 
-                       bg-gray-800 hover:bg-gray-900 transition"
+                       bg-slate-800 hover:bg-slate-700 transition"
           >
             Submit
           </button>
@@ -162,7 +181,7 @@ const SelectField = ({
     <div className="relative">
       
       {/* Label */}
-      <label className="block text-gray-700 font-medium mb-1 text-sm">
+      <label className="block text-slate-700 font-medium mb-1 text-sm">
         {label}
       </label>
 
@@ -176,7 +195,7 @@ const SelectField = ({
                    hover:border-gray-500 
                    transition text-sm"
       >
-        <div className="flex items-center gap-2 text-gray-700">
+        <div className="flex items-center gap-2 text-slate-700">
           {icon}
           <span className={value ? "font-semibold" : "text-gray-400"}>
             {options.find(o => o.value === value)?.label || `Select ${label}`}
@@ -184,7 +203,7 @@ const SelectField = ({
         </div>
 
         <FaChevronDown 
-          className={`text-gray-500 text-xs transition-transform duration-200 
+          className={`text-slate-500 text-xs transition-transform duration-200 
                      ${isOpen ? "rotate-180" : ""}`} 
         />
       </div>

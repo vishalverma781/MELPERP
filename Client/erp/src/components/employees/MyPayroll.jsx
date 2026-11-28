@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { FaEye } from "react-icons/fa";
+import { FaEye, FaMoneyCheckAlt, FaRupeeSign, FaFileInvoiceDollar, FaCalendarAlt } from "react-icons/fa";
 import axios from "axios";
 import Swal from "sweetalert2";
 
 const MyPayroll = () => {
   const [myRecords, setMyRecords] = useState([]);
   const [selectedRecord, setSelectedRecord] = useState(null);
-
-  // ----- Get logged-in user from JWT token -----
   const [user, setUser] = React.useState(null);
+
+  const [filters, setFilters] = useState({ month: "" });
+  const [summary, setSummary] = useState({ totalMonths: 0, totalSalary: 0, totalExpense: 0 });
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -27,7 +28,7 @@ const MyPayroll = () => {
     const fetchPayrolls = async () => {
       if (!user || !user.username) return;
       try {
-        const res = await axios.get(`${import.meta.env.VITE_API_URL}/payrolls`,);
+        const res = await axios.get(`${import.meta.env.VITE_API_URL}/payrolls`);
         const filtered = res.data.filter((rec) => rec.username === user.username);
         setMyRecords(filtered);
       } catch (err) {
@@ -38,6 +39,26 @@ const MyPayroll = () => {
     fetchPayrolls();
   }, [user]);
 
+  useEffect(() => {
+    if (myRecords.length > 0) {
+      const tSalary = myRecords.reduce((sum, rec) => sum + (Number(rec.salary) || 0), 0);
+      const tExpense = myRecords.reduce((sum, rec) => sum + (Number(rec.expense) || 0), 0);
+      setSummary({
+        totalMonths: myRecords.length,
+        totalSalary: tSalary,
+        totalExpense: tExpense,
+      });
+    }
+  }, [myRecords]);
+
+  const handleFilterChange = (e) => {
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+  };
+
+  const filteredRecords = myRecords.filter((rec) => {
+    return (filters.month === "" || rec.month?.toLowerCase().includes(filters.month.toLowerCase()));
+  });
+
   if (!user) {
     return (
       <div className="text-center mt-20 text-xl font-semibold text-red-500">
@@ -46,104 +67,157 @@ const MyPayroll = () => {
     );
   }
 
-  if (myRecords.length === 0) {
-    return (
-      <div className="text-center mt-20 text-xl font-semibold text-gray-700">
-        No payroll records found for {user.username}.
+  const SummaryCard = ({ title, count, icon, colorClass }) => (
+    <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+      <div>
+        <p className="text-slate-500 text-sm font-medium">{title}</p>
+        <h3 className={`text-2xl font-bold mt-1 ${colorClass}`}>{count}</h3>
       </div>
-    );
-  }
+      <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-slate-50 text-slate-400">
+        {icon}
+      </div>
+    </div>
+  );
 
-return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 md:ml-45 px-10 sm:px-6 lg:px-8 py-6">
-    
-    <div className="bg-white shadow-xl rounded-xl w-full max-w-4xl mx-auto p-10 sm:p-7 border border-gray-200">
+  return (
+    <div className="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      
+      {/* Header */}
+      <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left flex items-center gap-3">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
+            <FaMoneyCheckAlt className="text-emerald-500" /> My Payroll
+          </h1>
+        </div>
+        <div className="z-10 text-center sm:text-left mt-2 sm:mt-0">
+          <p className="text-slate-500 text-sm font-medium">View your salary and expense history</p>
+        </div>
+      </div>
 
-      <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-gray-900">
-        My Payroll
-      </h2>
+      {/* Summary Cards */}
+      {myRecords.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
+          <SummaryCard title="Total Months" count={summary.totalMonths} icon={<FaCalendarAlt size={24} />} colorClass="text-blue-600" />
+          <SummaryCard title="Total Salary Earned" count={`₹ ${summary.totalSalary.toLocaleString()}`} icon={<FaRupeeSign size={24} />} colorClass="text-emerald-600" />
+          <SummaryCard title="Total Expenses" count={`₹ ${summary.totalExpense.toLocaleString()}`} icon={<FaFileInvoiceDollar size={24} />} colorClass="text-amber-500" />
+        </div>
+      )}
 
-      <div className="overflow-x-auto">
-        <table className="w-full border border-gray-300 rounded-lg overflow-hidden text-sm sm:text-base">
-          <thead>
-            <tr className="bg-gray-800 text-white">
-              <th className="py-3 px-4 whitespace-nowrap text-left">Full Name</th>
-              <th className="py-3 px-4 hidden sm:table-cell">Username</th>
-              <th className="py-3 px-4 hidden whitespace-nowrap sm:table-cell">Phone</th>
-              <th className="py-3 px-4 hidden sm:table-cell">Department</th>
-              <th className="py-3 px-4">Salary</th>
-              <th className="py-3 px-4">Expense</th>
-              <th className="py-3 px-2 text-center">View</th>
-            </tr>
-          </thead>
+      {/* Filters */}
+      {myRecords.length > 0 && (
+        <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input 
+              type="text" 
+              name="month" 
+              placeholder="Search by Month" 
+              value={filters.month} 
+              onChange={handleFilterChange} 
+              className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" 
+            />
+          </div>
+        </div>
+      )}
 
-          <tbody>
-            {myRecords.map((rec) => (
-              <tr
-                key={rec._id}
-                className="border-b border-gray-200 hover:bg-gray-50 transition"
-              >
-                <td className="py-3 px-4 whitespace-nowrap font-semibold">{rec.fullName}</td>
-                <td className="py-3 px-4  hidden sm:table-cell">{rec.username || "-"}</td>
-                <td className="py-3 px-4 hidden whitespace-nowrap sm:table-cell">{rec.phone || "-"}</td>
-                <td className="py-3 px-4 whitespace-nowrap hidden sm:table-cell">{rec.department || "-"}</td>
-                <td className="py-3 px-4 whitespace-nowrap font-semibold">₹ {rec.salary}</td>
-                <td className="py-3 whitespace-nowrap px-4">₹ {rec.expense}</td>
-                <td className="py-3 px-2 text-center">
-                  <button
-                    onClick={() => setSelectedRecord(rec)}
-                    className="text-green-600 hover:text-green-800"
+      {myRecords.length === 0 ? (
+        <div className="text-center mt-20 text-xl font-medium text-slate-500">
+          No payroll records found for {user.username}.
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full border border-gray-300 rounded-lg overflow-hidden text-sm">
+              <thead>
+                <tr className="bg-slate-900 text-white text-sm sm:text-base">
+                  <th className="p-3 whitespace-nowrap text-left">Full Name</th>
+                  <th className="p-3 hidden sm:table-cell text-left">Department</th>
+                  <th className="p-3 text-left">Month</th>
+                  <th className="p-3 text-left">Salary</th>
+                  <th className="p-3 text-left">Expense</th>
+                  <th className="p-3 text-center">View</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredRecords.map((rec) => (
+                  <tr
+                    key={rec._id}
+                    className="hover:bg-gray-50 transition-colors border-b border-gray-200 text-xs sm:text-sm"
                   >
-                    <FaEye size={18} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    <td className="p-3 whitespace-nowrap font-semibold">{rec.fullName}</td>
+                    <td className="p-3 whitespace-nowrap hidden sm:table-cell">{rec.department || "-"}</td>
+                    <td className="p-3 font-medium text-indigo-600">{rec.month || "-"}</td>
+                    <td className="p-3 whitespace-nowrap font-semibold text-emerald-600">₹ {rec.salary}</td>
+                    <td className="p-3 whitespace-nowrap text-amber-600 font-semibold">₹ {rec.expense}</td>
+                    <td className="p-3 text-center">
+                      <button
+                        onClick={() => setSelectedRecord(rec)}
+                        className="text-green-600 hover:text-green-800 transition"
+                      >
+                        <FaEye size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* ===== Modal ===== */}
       {selectedRecord && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md sm:max-w-2xl p-4 sm:p-6">
-
-            <h3 className="text-lg sm:text-xl font-bold mb-3 text-center text-gray-900">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md sm:max-w-xl p-6 text-sm">
+            <h3 className="text-xl font-bold mb-5 text-center text-slate-800">
               Payroll Details
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-800 text-xs sm:text-sm font-medium">
-              <p><b>Full Name:</b> {selectedRecord.fullName}</p>
-              <p><b>Username:</b> {selectedRecord.username || "N/A"}</p>
-              <p><b>Phone:</b> {selectedRecord.phone || "N/A"}</p>
-              <p><b>Department:</b> {selectedRecord.department || "N/A"}</p>
-              <p><b>Bank:</b> {selectedRecord.bankName || "N/A"}</p>
-              <p><b>Account:</b> {selectedRecord.accountNumber || "N/A"}</p>
-              <p><b>IFSC:</b> {selectedRecord.ifsc || "N/A"}</p>
-              <p><b>Leaves:</b> {selectedRecord.leaves || "0"}</p>
-              <p><b>Salary:</b> ₹ {selectedRecord.salary}</p>
-              <p><b>Expense:</b> ₹ {selectedRecord.expense}</p>
-              <p><b>Month:</b> {selectedRecord.month || "N/A"}</p>
-              <p><b>Date:</b> {selectedRecord.date || "N/A"}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-slate-800 font-medium">
+              <p><span className="font-semibold">Full Name:</span> {selectedRecord.fullName}</p>
+              <p><span className="font-semibold">Username:</span> {selectedRecord.username || "N/A"}</p>
+              <p><span className="font-semibold">Phone:</span> {selectedRecord.phone || "N/A"}</p>
+              <p><span className="font-semibold">Department:</span> {selectedRecord.department || "N/A"}</p>
+              
+              <div className="sm:col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-100 grid grid-cols-2 gap-2 mt-2">
+                <p><span className="font-semibold block mb-1">Bank:</span> {selectedRecord.bankName || "N/A"}</p>
+                <p><span className="font-semibold block mb-1">Account:</span> {selectedRecord.accountNumber || "N/A"}</p>
+                <p><span className="font-semibold block mb-1">IFSC:</span> {selectedRecord.ifsc || "N/A"}</p>
+              </div>
+
+              <div className="sm:col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-100 grid grid-cols-2 gap-2 mt-2">
+                <p><span className="font-semibold">Month:</span> {selectedRecord.month || "N/A"}</p>
+                <p><span className="font-semibold">Date:</span> {selectedRecord.date || "N/A"}</p>
+                <p><span className="font-semibold">Leaves:</span> {selectedRecord.leaves || "0"}</p>
+              </div>
+
+              <div className="sm:col-span-2 grid grid-cols-2 gap-4 mt-2">
+                <div className="bg-emerald-50 text-emerald-700 p-3 rounded-lg border border-emerald-100">
+                  <span className="font-semibold block text-emerald-800 mb-1">Salary</span>
+                  <span className="text-xl font-bold">₹ {selectedRecord.salary}</span>
+                </div>
+                <div className="bg-amber-50 text-amber-700 p-3 rounded-lg border border-amber-100">
+                  <span className="font-semibold block text-amber-800 mb-1">Expense</span>
+                  <span className="text-xl font-bold">₹ {selectedRecord.expense}</span>
+                </div>
+              </div>
+
             </div>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-6 flex justify-center">
               <button
                 onClick={() => setSelectedRecord(null)}
-                className="px-5 py-1.5 bg-gray-800 text-white rounded-md hover:bg-gray-600 transition text-xs sm:text-sm font-semibold"
+                className="px-5 py-2 bg-slate-800 text-white rounded-md hover:bg-slate-900 transition font-semibold"
               >
                 Close
               </button>
             </div>
-
           </div>
         </div>
       )}
     </div>
-  </div>
-);
-
-
+  );
 };
 
 export default MyPayroll;

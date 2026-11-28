@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FaCalendarAlt, FaRegClock, FaPen } from "react-icons/fa";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 const ApplyLeave = ({ refreshLeaves }) => {
   const [formData, setFormData] = useState({
@@ -9,6 +10,7 @@ const ApplyLeave = ({ refreshLeaves }) => {
     numberOfDays: "",
     reason: "",
   });
+  const [attachment, setAttachment] = useState(null);
 
   const [user, setUser] = useState({});
 
@@ -49,47 +51,82 @@ const ApplyLeave = ({ refreshLeaves }) => {
     e.preventDefault();
     for (let key in formData) {
       if (!formData[key].toString().trim()) {
-        alert(`${key} is required!`);
+        Swal.fire({
+          icon: "warning",
+          title: "Required Field",
+          text: `Please enter ${key}!`,
+          confirmButtonColor: "#3b82f6",
+        });
         return;
       }
     }
 
     if (!user.id) {
-      alert("User not authenticated");
+      Swal.fire({
+        icon: "error",
+        title: "Session Expired",
+        text: "User session expired. Please login again.",
+        confirmButtonColor: "#ef4444",
+      });
       return;
     }
 
     try {
       const token = localStorage.getItem("token");
-      const payload = {
-        ...formData,
-        appliedBy: user.id,
-        username: user.username,
-        fullName: user.fullName,
-      };
-         await axios.post(`${import.meta.env.VITE_API_URL}/leaves/apply`, payload, {
-        headers: { Authorization: `Bearer ${token}` },
+      
+      const submitData = new FormData();
+      submitData.append("startDate", formData.startDate);
+      submitData.append("endDate", formData.endDate);
+      submitData.append("numberOfDays", formData.numberOfDays);
+      submitData.append("reason", formData.reason);
+      submitData.append("appliedBy", user.id);
+      submitData.append("username", user.username);
+      submitData.append("fullName", user.fullName);
+      
+      if (attachment) {
+        submitData.append("attachment", attachment);
+      }
+
+      await axios.post(`${import.meta.env.VITE_API_URL}/leaves/apply`, submitData, {
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data" 
+        },
       });
 
-      alert("✅ Leave Applied Successfully!");
+      Swal.fire({
+        icon: "success",
+        title: "Leave Applied! ✅",
+        text: "Your leave application has been submitted successfully.",
+        confirmButtonColor: "#10b981",
+      });
       setFormData({ startDate: "", endDate: "", numberOfDays: "", reason: "" });
+      setAttachment(null);
       if (refreshLeaves) refreshLeaves();
     } catch (err) {
       console.error(err);
-      alert("❌ Error submitting leave");
+      Swal.fire({
+        icon: "error",
+        title: "Submission Error",
+        text: err?.response?.data?.message || "Failed to submit leave application",
+        confirmButtonColor: "#ef4444",
+      });
     }
   };
 
 
 return (
-  <div className="flex-1 min-h-screen overflow-y-auto transition-all duration-300 md:ml-60 px-10 sm:px-6 lg:px-8 py-6">
+  <div className="w-full min-h-screen bg-slate-50 p-3 sm:p-6 lg:p-8">
     
-    <div className="bg-white shadow-xl rounded-xl w-full max-w-4xl mx-auto p-10 sm:p-7 border border-gray-200">
+    <div className="bg-white shadow-sm rounded-2xl border border-slate-100 w-full max-w-4xl mx-auto p-4 sm:p-8">
 
-      <h2 className="text-xl sm:text-2xl font-bold text-center text-gray-800 mb-4">
-        Apply Leave
-        <span className="block w-12 h-0.5 bg-gray-800 mx-auto mt-2 rounded-full"></span>
-      </h2>
+      <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Apply Leave
+        <span className="block w-12 h-0.5 bg-slate-800 mx-auto mt-2 rounded-full"></span></h1>
+        </div>
+      </div>
 
       <form 
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"
@@ -128,7 +165,7 @@ return (
 
         {/* Reason */}
         <div className="sm:col-span-2">
-          <label className="block text-gray-700 font-semibold mb-1 text-sm">
+          <label className="block text-slate-700 font-semibold mb-1 text-sm">
             Reason for Leave
           </label>
 
@@ -139,10 +176,22 @@ return (
               placeholder="Reason..."
               value={formData.reason}
               onChange={handleChange}
-              className="w-full text-sm text-gray-800 bg-transparent outline-none resize-none h-20"
+              className="w-full text-sm text-slate-800 bg-transparent outline-none resize-none h-20"
               required
             />
           </div>
+        </div>
+
+        {/* Attachment */}
+        <div className="sm:col-span-2">
+          <label className="block text-slate-700 font-semibold mb-1 text-sm">
+            Attachment Document (Optional)
+          </label>
+          <input
+            type="file"
+            onChange={(e) => setAttachment(e.target.files[0])}
+            className="w-full text-sm text-slate-800 bg-white border border-gray-300 rounded-lg px-3 py-2 outline-none font-medium file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-slate-700 hover:file:bg-gray-200 transition-colors"
+          />
         </div>
 
         {/* Button */}
@@ -150,7 +199,7 @@ return (
           <button
             type="submit"
             className="w-full sm:w-2/3 py-2 text-sm font-bold text-white rounded-lg
-                       bg-gray-800 hover:bg-gray-900 transition"
+                       bg-slate-800 hover:bg-slate-700 transition"
           >
             Apply Leave
           </button>
@@ -164,7 +213,7 @@ return (
 
 const InputField = ({ label, name, type, value, onChange, icon, placeholder, readOnly, required }) => (
   <div>
-    <label className="block text-gray-700 font-semibold mb-1 text-sm">
+    <label className="block text-slate-700 font-semibold mb-1 text-sm">
       {label}
     </label>
 
@@ -178,7 +227,7 @@ const InputField = ({ label, name, type, value, onChange, icon, placeholder, rea
         placeholder={placeholder}
         readOnly={readOnly}
         required={required}
-        className="w-full text-sm text-gray-800 bg-transparent outline-none font-medium"
+        className="w-full text-sm text-slate-800 bg-transparent outline-none font-medium"
       />
     </div>
   </div>

@@ -10,6 +10,8 @@ const leaveSchema = new mongoose.Schema(
     username: { type: String, required: true },
     fullName: { type: String, required: true },
     appliedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", required: true }, // ✅ important
+    attachment: { type: String, default: "" },
+    adminComment: { type: String, default: "" },
   },
   { timestamps: true }
 );

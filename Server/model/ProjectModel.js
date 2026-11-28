@@ -7,6 +7,7 @@ const projectSchema = new mongoose.Schema({
   location: { type: String, required: true },
   assignedTo: { type: String, default: "N/A" },
   startDate: { type: Date, required: true },
+  status: { type: String, enum: ['New', 'Running', 'Close'], default: 'New' }
 }, { timestamps: true });
 
 export default mongoose.model("Project", projectSchema);

@@ -101,22 +101,25 @@ const AllIssues = () => {
   const currentIssues = issues.slice(indexOfFirst, indexOfLast);
 
 return (
-  <div className="w-full min-h-screen flex justify-center items-start p-10 md:ml-5 sm:p-8">
-    <div className="bg-white shadow-xl rounded-xl mb-6 p-5 sm:p-8 w-full max-w-6xl">
+  <div className="w-full min-h-screen flex justify-center items-start p-10 sm:p-8">
+    <div className="bg-white shadow-sm rounded-2xl border border-slate-100 mb-6 p-5 sm:p-8 w-full max-w-6xl">
 
-      <h2 className="text-xl sm:text-2xl font-bold text-center mb-5 text-gray-900">
-        All Issues
-      </h2>
+      <div className="w-full bg-white px-6 py-5 mb-6 shadow-sm rounded-2xl border border-slate-100 flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 opacity-50 pointer-events-none"></div>
+        <div className="z-10 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">All Issues</h1>
+        </div>
+      </div>
 
       {issues.length === 0 ? (
-        <p className="text-center text-gray-500 text-base">
+        <p className="text-center text-slate-500 text-base">
           No issues found!
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border border-gray-300 rounded-lg overflow-hidden">
+          <table className="w-full bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             <thead>
-              <tr className="bg-gray-800 text-white text-sm sm:text-base">
+              <tr className="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs uppercase tracking-wider">
                 <th className="p-3">Sr.No</th>
                 <th className="p-3">Issue ID</th>
                 <th className="p-3">Plaza</th>
@@ -132,7 +135,7 @@ return (
               {currentIssues.map((issue, index) => (
                 <tr
                   key={issue._id}
-                  className="border-b border-gray-200 hover:bg-gray-50 text-sm sm:text-base"
+                  className="hover:bg-slate-50 transition-colors border-b border-slate-100 text-sm sm:text-base"
                 >
                   <td className="p-3">{indexOfFirst + index + 1}</td>
                   <td className="p-3">{issue.issueId || 101 + indexOfFirst + index}</td>
@@ -168,14 +171,14 @@ return (
             disabled={currentPage === 1}
             className={`px-4 py-1.5 rounded text-sm text-white ${
               currentPage === 1
-                ? "bg-gray-400"
+                ? "bg-slate-400"
                 : "bg-blue-600 hover:bg-blue-700"
             }`}
           >
             Previous
           </button>
 
-          <span className="text-sm text-gray-700">
+          <span className="text-sm text-slate-700">
             Page {currentPage} of {totalPages}
           </span>
 
@@ -184,7 +187,7 @@ return (
             disabled={currentPage === totalPages}
             className={`px-4 py-1.5 rounded text-sm text-white ${
               currentPage === totalPages
-                ? "bg-gray-400"
+                ? "bg-slate-400"
                 : "bg-blue-600 hover:bg-blue-700"
             }`}
           >
@@ -225,14 +228,14 @@ const IssueModal = ({ issue, onClose, onResolve }) => {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50 p-3">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 text-sm sm:text-base">
+    <div className="fixed inset-0 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm z-50 p-3">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 text-sm sm:text-base">
 
         <h3 className="text-lg sm:text-xl font-bold mb-4 text-center">
           Issue Details
         </h3>
 
-        <div className="space-y-2 text-gray-800">
+        <div className="space-y-2 text-slate-800">
           <p><b>Issue ID:</b> {issue.issueId}</p>
           <p><b>Plaza:</b> {issue.plazaName || "N/A"}</p>
           <p><b>Issue Type:</b> {issue.issueType}</p>
