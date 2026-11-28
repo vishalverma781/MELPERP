@@ -122,13 +122,20 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/tasks", taskRoutes);
 
-// Serve Frontend
-app.use(express.static(path.join(__dirname, "../Client/erp/dist")));
-app.use("/erp-client", express.static(path.join(__dirname, "../Client/erp/dist")));
-
-app.get(/.*/, (req, res) => {
-  res.sendFile(path.join(__dirname, "../Client/erp/dist/index.html"));
+// API Root / Health Check
+app.get("/", (req, res) => {
+  res.json({ status: "success", message: "MahakalInfra ERP Backend API is live & running!" });
 });
+
+// Serve Frontend if available locally
+const clientDist = path.join(__dirname, "../Client/erp/dist");
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.use("/erp-client", express.static(clientDist));
+  app.get(/.*/, (req, res) => {
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
 
 // MongoDB connection
 mongoose
@@ -139,7 +146,11 @@ mongoose
   })
   .catch((err) => console.error("Database connection error:", err));
 
-// Start server
-app.listen(dotenvVar.PORT, () => {
-  console.log("Server running on port", dotenvVar.PORT);
-});
+// Start server (only listen if not in serverless execution or Vercel)
+if (process.env.NODE_ENV !== "test") {
+  app.listen(dotenvVar.PORT || 5000, () => {
+    console.log("Server running on port", dotenvVar.PORT || 5000);
+  });
+}
+
+export default app;
