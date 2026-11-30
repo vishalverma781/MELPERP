@@ -1,6 +1,7 @@
 import Employee from "../model/EmployeeModel.js";
 import { createNotification } from "./notificationController.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 import { dotenvVar } from "../config.js";
 import fs from "fs";
 
@@ -35,8 +36,33 @@ export const addEmployee = async (req, res) => {
       return res.status(400).json({ message: "Full name, username, email & password are required" });
     }
 
-    // ✅ Trim username
-    if (data.username) data.username = data.username.trim();
+    // ✅ Clean and normalize credentials
+    data.fullName = data.fullName.trim();
+    data.username = data.username.trim().toLowerCase();
+    data.email = data.email.trim().toLowerCase();
+    data.password = data.password.trim();
+    if (data.employeeId) {
+      data.employeeId = data.employeeId.trim();
+    } else {
+      data.employeeId = `EMP${Date.now().toString().slice(-6)}`;
+    }
+    data.isActive = true;
+
+    // ✅ Check for duplicate employee
+    const existing = await Employee.findOne({
+      $or: [
+        { username: data.username },
+        { email: data.email },
+        { employeeId: data.employeeId }
+      ]
+    });
+    if (existing) {
+      let msg = "An employee with this username, email, or Employee ID already exists.";
+      if (existing.username === data.username) msg = `Username "${data.username}" is already taken.`;
+      else if (existing.email === data.email) msg = `Email "${data.email}" is already registered.`;
+      else if (existing.employeeId === data.employeeId) msg = `Employee ID "${data.employeeId}" is already registered.`;
+      return res.status(400).json({ message: msg });
+    }
 
     // ✅ Profile pic and Document handling (Persist as Base64 in MongoDB so it never gets lost on deploy)
     if (req.files) {
@@ -74,7 +100,7 @@ export const addEmployee = async (req, res) => {
     if (data.dob) data.dob = new Date(data.dob);
     if (data.joinDate) data.joinDate = new Date(data.joinDate);
 
-    // ✅ Save employee (password plain text hi rahega)
+    // ✅ Save employee
     const employee = new Employee(data);
     await employee.save();
 
@@ -83,6 +109,7 @@ export const addEmployee = async (req, res) => {
 
     res.status(201).json({ message: "Employee added successfully", employee });
   } catch (error) {
+    console.error("Error adding employee:", error);
     res.status(400).json({ error: error.message });
   }
 };
@@ -212,44 +239,84 @@ export const loginEmployee = async (req, res) => {
   try {
     const { identifier, password } = req.body;
 
-    if (!identifier || !password)
-      return res.status(400).json({ message: "Username/Email and password are required" });
+    if (!identifier || !password) {
+      return res.status(400).json({ message: "Username/Email/Employee ID and password are required" });
+    }
+
+    const idTrim = String(identifier).trim();
+    // Case-insensitive exact match
+    const safeRegex = new RegExp(`^${idTrim.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
 
     const employee = await Employee.findOne({
-      $or: [{ username: identifier.trim() }, { email: identifier.trim() }],
+      $or: [
+        { username: safeRegex },
+        { email: safeRegex },
+        { employeeId: safeRegex },
+        { phone: idTrim }
+      ]
     });
 
-    if (!employee) return res.status(404).json({ message: "Employee not found" });
+    if (!employee) {
+      return res.status(404).json({ message: "Employee not found. Please check your username, email, or employee ID." });
+    }
 
-    const passwordMatch = employee.password === password || (await bcrypt.compare(password, employee.password).catch(() => false));
+    // Match password: check plain text (exact & trimmed), then bcrypt
+    let passwordMatch = false;
+    const pwdGiven = String(password);
+    const pwdStored = String(employee.password || "");
+
+    if (pwdStored === pwdGiven || pwdStored.trim() === pwdGiven.trim()) {
+      passwordMatch = true;
+    } else {
+      try {
+        passwordMatch = await bcrypt.compare(pwdGiven, pwdStored);
+      } catch (e) {
+        passwordMatch = false;
+      }
+    }
+
     if (!passwordMatch) {
-      return res.status(401).json({ message: "Invalid credentials" });
+      return res.status(401).json({ message: "Invalid credentials. Password does not match." });
     }
 
     if (employee.isActive === false) {
-      return res.status(403).json({ message: "Account is inactive. Please contact admin." });
+      return res.status(403).json({ message: "Account is inactive. Please contact your project administrator." });
     }
 
-    // ✅ Token generate karo (username + fullName add kiya)
+    // Generate JWT token with full employee payload
     const secret = dotenvVar.JWT_SECRET || process.env.JWT_SECRET || "abcdefglo23@3s$%csmfmkfer";
     const token = jwt.sign(
       {
         id: employee._id,
+        _id: employee._id,
         role: "Employee",
         username: employee.username,
-        fullName: employee.fullName
+        fullName: employee.fullName,
+        email: employee.email,
+        employeeId: employee.employeeId,
+        department: employee.department,
+        designation: employee.designation
       },
       secret,
-      { expiresIn: "1d" }
+      { expiresIn: "7d" }
     );
 
     res.status(200).json({
       message: "Login successful",
       role: "Employee",
-      token, // token me ab username & fullName hai
+      token,
       user: employee._id,
+      _id: employee._id,
+      username: employee.username,
+      fullName: employee.fullName,
+      email: employee.email,
+      employeeId: employee.employeeId,
+      department: employee.department,
+      designation: employee.designation,
+      profilePic: employee.profilePic
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Employee login error:", error);
+    res.status(500).json({ error: error.message || "Internal server error" });
   }
 };

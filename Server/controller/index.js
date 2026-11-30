@@ -16,9 +16,11 @@ const authEssentials = {
 
   verifyPassword: async (usergiven, existpassword) => {
     if (!existpassword) return false;
-    if (usergiven === existpassword) return true;
+    const g = String(usergiven);
+    const e = String(existpassword);
+    if (g === e || g.trim() === e.trim()) return true;
     try {
-      return await bcrypt.compare(usergiven, existpassword);
+      return await bcrypt.compare(g, e);
     } catch {
       return false;
     }

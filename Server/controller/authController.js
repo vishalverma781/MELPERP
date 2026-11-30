@@ -12,12 +12,15 @@ const authController = {
         return res.status(400).json({ message: "Credentials required" });
       }
 
+      const idTrim = String(identifier).trim();
+      const safeRegex = new RegExp(`^${idTrim.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+
       let user = null;
       let role = null;
 
       // 🔹 Check Admin first
       const admin = await Admin.findOne({
-        $or: [{ email: identifier }, { username: identifier }]
+        $or: [{ email: safeRegex }, { username: safeRegex }]
       });
       if (admin) {
         user = admin;
@@ -27,7 +30,7 @@ const authController = {
       // 🔹 Check SuperAdmin
       if (!user) {
         const superAdmin = await SuperAdmin.findOne({
-          $or: [{ email: identifier }, { username: identifier }]
+          $or: [{ email: safeRegex }, { username: safeRegex }]
         });
 
         if (superAdmin) {
@@ -48,7 +51,12 @@ const authController = {
       // 🔹 Check Employee
       if (!user) {
         const employee = await Employee.findOne({
-          $or: [{ username: identifier }, { email: identifier }]
+          $or: [
+            { username: safeRegex },
+            { email: safeRegex },
+            { employeeId: safeRegex },
+            { phone: idTrim }
+          ]
         });
 
         if (employee) {

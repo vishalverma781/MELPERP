@@ -89,10 +89,52 @@ app.use(
   })
 );
 
+// Database Connection Helper
+let isConnected = false;
+export const connectDB = async () => {
+  if (mongoose.connection.readyState >= 1) return;
+  const uri = dotenvVar.MONGODB_URI || process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is not defined");
+
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 8000,
+  });
+  console.log("Connected to MongoDB Atlas");
+  if (!isConnected) {
+    isConnected = true;
+    try {
+      await init();
+    } catch (e) {
+      console.error("Init error:", e);
+    }
+  }
+};
+
+// CRITICAL: Ensure DB is connected BEFORE any /api route is reached
+app.use(async (req, res, next) => {
+  const url = req.originalUrl || req.url || "";
+  if (url.startsWith("/api") || req.path?.startsWith("/api")) {
+    try {
+      await connectDB();
+    } catch (err) {
+      console.error("Database connection error:", err);
+      return res.status(500).json({
+        error: "Database connection failed. Please check MongoDB Atlas Network Access (0.0.0.0/0).",
+        details: err.message
+      });
+    }
+  }
+  next();
+});
+
 // Serve uploaded files reliably across all deployment environments
 const uploadsDir = path.join(__dirname, "uploads");
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+try {
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch (e) {
+  // Read-only filesystem on Vercel is fine
 }
 app.use("/uploads", express.static(uploadsDir));
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
@@ -136,43 +178,6 @@ if (fs.existsSync(clientDist)) {
     res.sendFile(path.join(clientDist, "index.html"));
   });
 }
-
-// Serverless-friendly Database Connection Helper
-let isConnected = false;
-const connectDB = async () => {
-  if (mongoose.connection.readyState >= 1) return;
-  const uri = dotenvVar.MONGODB_URI || process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is not defined");
-
-  await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 5000,
-  });
-  console.log("Connected to MongoDB Atlas");
-  if (!isConnected) {
-    isConnected = true;
-    try {
-      await init();
-    } catch (e) {
-      console.error("Init error:", e);
-    }
-  }
-};
-
-// Middleware: ensure DB is connected before processing any /api request
-app.use(async (req, res, next) => {
-  if (req.path.startsWith("/api") || req.url.startsWith("/api")) {
-    try {
-      await connectDB();
-    } catch (err) {
-      console.error("Database connection error:", err);
-      return res.status(500).json({
-        error: "Database connection failed. Please check MongoDB Atlas Network Access (0.0.0.0/0).",
-        details: err.message
-      });
-    }
-  }
-  next();
-});
 
 // Initial connection for persistent servers (local dev)
 if (!process.env.VERCEL) {
