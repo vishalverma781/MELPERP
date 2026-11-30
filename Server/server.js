@@ -147,7 +147,7 @@ mongoose
   .catch((err) => console.error("Database connection error:", err));
 
 // Start server (only listen if not in serverless execution or Vercel)
-if (process.env.NODE_ENV !== "test") {
+if (process.env.NODE_ENV !== "test" && !process.env.VERCEL) {
   app.listen(dotenvVar.PORT || 5000, () => {
     console.log("Server running on port", dotenvVar.PORT || 5000);
   });
