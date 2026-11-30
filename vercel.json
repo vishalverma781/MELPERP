@@ -11,7 +11,7 @@
       "destination": "/api/index.js"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|uploads/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]
