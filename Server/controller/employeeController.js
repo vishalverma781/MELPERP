@@ -43,16 +43,31 @@ export const addEmployee = async (req, res) => {
       if (req.files.profilePic && req.files.profilePic[0]) {
         try {
           const file = req.files.profilePic[0];
-          const fileBuffer = fs.readFileSync(file.path);
-          const mime = file.mimetype || "image/jpeg";
-          data.profilePic = `data:${mime};base64,${fileBuffer.toString("base64")}`;
-        } catch {
-          data.profilePic = "uploads/" + req.files.profilePic[0].filename;
+          const fileBuffer = file.buffer || (file.path ? fs.readFileSync(file.path) : null);
+          if (fileBuffer) {
+            const mime = file.mimetype || "image/jpeg";
+            data.profilePic = `data:${mime};base64,${fileBuffer.toString("base64")}`;
+          }
+        } catch (e) {
+          console.error("ProfilePic read error:", e);
         }
       }
       if (req.files.document && req.files.document[0]) {
-        data.document = req.files.document[0].filename;
+        try {
+          const doc = req.files.document[0];
+          const docBuffer = doc.buffer || (doc.path ? fs.readFileSync(doc.path) : null);
+          if (docBuffer) {
+            const mime = doc.mimetype || "application/octet-stream";
+            data.document = `data:${mime};base64,${docBuffer.toString("base64")}`;
+          }
+        } catch (e) {
+          console.error("Document read error:", e);
+        }
       }
+    }
+
+    if (req.body.profilePicBase64) {
+      data.profilePic = req.body.profilePicBase64;
     }
 
     // ✅ Date formatting
@@ -82,16 +97,31 @@ export const updateEmployee = async (req, res) => {
       if (req.files.profilePic && req.files.profilePic[0]) {
         try {
           const file = req.files.profilePic[0];
-          const fileBuffer = fs.readFileSync(file.path);
-          const mime = file.mimetype || "image/jpeg";
-          updates.profilePic = `data:${mime};base64,${fileBuffer.toString("base64")}`;
-        } catch {
-          updates.profilePic = "uploads/" + req.files.profilePic[0].filename;
+          const fileBuffer = file.buffer || (file.path ? fs.readFileSync(file.path) : null);
+          if (fileBuffer) {
+            const mime = file.mimetype || "image/jpeg";
+            updates.profilePic = `data:${mime};base64,${fileBuffer.toString("base64")}`;
+          }
+        } catch (e) {
+          console.error("ProfilePic update error:", e);
         }
       }
       if (req.files.document && req.files.document[0]) {
-        updates.document = req.files.document[0].filename;
+        try {
+          const doc = req.files.document[0];
+          const docBuffer = doc.buffer || (doc.path ? fs.readFileSync(doc.path) : null);
+          if (docBuffer) {
+            const mime = doc.mimetype || "application/octet-stream";
+            updates.document = `data:${mime};base64,${docBuffer.toString("base64")}`;
+          }
+        } catch (e) {
+          console.error("Document update error:", e);
+        }
       }
+    }
+
+    if (req.body.profilePicBase64) {
+      updates.profilePic = req.body.profilePicBase64;
     }
 
     const employee = await Employee.findByIdAndUpdate(req.params.id, updates, {
@@ -115,23 +145,21 @@ export const updateEmployeePhoto = async (req, res) => {
 
     if (req.files && req.files.profilePic && req.files.profilePic[0]) {
       const file = req.files.profilePic[0];
-      try {
-        const buffer = fs.readFileSync(file.path);
+      const buffer = file.buffer || (file.path ? fs.readFileSync(file.path) : null);
+      if (buffer) {
         const mime = file.mimetype || "image/jpeg";
         photoData = `data:${mime};base64,${buffer.toString("base64")}`;
-      } catch {
-        photoData = "uploads/" + file.filename;
       }
     } else if (req.file) {
-      try {
-        const buffer = fs.readFileSync(req.file.path);
+      const buffer = req.file.buffer || (req.file.path ? fs.readFileSync(req.file.path) : null);
+      if (buffer) {
         const mime = req.file.mimetype || "image/jpeg";
         photoData = `data:${mime};base64,${buffer.toString("base64")}`;
-      } catch {
-        photoData = "uploads/" + req.file.filename;
       }
     } else if (req.body.profilePic) {
       photoData = req.body.profilePic;
+    } else if (req.body.profilePicBase64) {
+      photoData = req.body.profilePicBase64;
     }
 
     if (!photoData) {
