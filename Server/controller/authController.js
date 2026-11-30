@@ -34,9 +34,14 @@ const authController = {
           user = superAdmin;
           role = "SuperAdmin";
 
-          // Save login timestamp
-          superAdmin.loginLogs.push({ timestamp: new Date() });
-          await superAdmin.save();
+          // Save login timestamp safely
+          try {
+            if (!superAdmin.loginLogs) superAdmin.loginLogs = [];
+            superAdmin.loginLogs.push({ timestamp: new Date() });
+            await superAdmin.save();
+          } catch (logErr) {
+            console.error("SuperAdmin log error:", logErr);
+          }
         }
       }
 
@@ -87,8 +92,8 @@ const authController = {
       return res.status(200).json(responseData);
 
     } catch (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Internal server error" });
+      console.error("Login error:", err);
+      return res.status(500).json({ message: "Internal server error", error: err.message });
     }
   }
 };

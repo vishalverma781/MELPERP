@@ -221,7 +221,8 @@ export const loginEmployee = async (req, res) => {
 
     if (!employee) return res.status(404).json({ message: "Employee not found" });
 
-    if (employee.password !== password) {
+    const passwordMatch = employee.password === password || (await bcrypt.compare(password, employee.password).catch(() => false));
+    if (!passwordMatch) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
@@ -229,8 +230,8 @@ export const loginEmployee = async (req, res) => {
       return res.status(403).json({ message: "Account is inactive. Please contact admin." });
     }
 
-    
     // ✅ Token generate karo (username + fullName add kiya)
+    const secret = dotenvVar.JWT_SECRET || process.env.JWT_SECRET || "abcdefglo23@3s$%csmfmkfer";
     const token = jwt.sign(
       {
         id: employee._id,
@@ -238,7 +239,7 @@ export const loginEmployee = async (req, res) => {
         username: employee.username,
         fullName: employee.fullName
       },
-      dotenvVar.JWT_SECRET,
+      secret,
       { expiresIn: "1d" }
     );
 
